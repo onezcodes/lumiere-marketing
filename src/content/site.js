@@ -17,8 +17,8 @@ export const site = {
     // Google Drive direct-download form (https://drive.usercontent.google.com/download?id=<file id>&export=download),
     // not the /file/d/…/view link, which opens Drive's preview page. The file must be shared as
     // "Anyone with the link", or people land on a Google sign-in page.
-    androidApkUrl: 'https://drive.usercontent.google.com/download?id=1qdZiqK-4xF3l9f6GVwijsVxdr8kPVo_C&export=download',
-    androidApkVersion: '1.0.5',
+    androidApkUrl: 'https://drive.usercontent.google.com/download?id=1La8HQed4lvOFFnq2ILVzak31rL7l7IbJ&export=download',
+    androidApkVersion: '1.0.6',
     androidApkSize: '90 MB',
     supportEmail: 'lumiere@onezcodes.com',
     privacyUrl: '/privacy/',
