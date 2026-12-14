@@ -14,11 +14,10 @@ export const site = {
     // Android test build for /android-beta/. The APK is too big for the site's static files (Cloudflare
     // serves up to 25 MB each), so it lives elsewhere: paste a direct download link here. Null shows
     // "Opening soon". Update the version and size with each new build.
-    // Google Drive direct-download form (https://drive.usercontent.google.com/download?id=<file id>&export=download),
-    // not the /file/d/…/view link, which opens Drive's preview page. The file must be shared as
-    // "Anyone with the link", or people land on a Google sign-in page.
-    androidApkUrl: 'https://drive.usercontent.google.com/download?id=1703pRz_jIxdjk3NDL8TyMJanrS9sKoxx&export=download',
-    androidApkVersion: '1.0.14',
+    // Served by the app's own server: copy the APK to /var/www/lumiere/web/public/downloads/ on the live
+    // server (scp, chown www-data) as Lumiere-<versionName>-<versionCode>.apk. Older builds there can be removed.
+    androidApkUrl: 'https://lumiere-desk.onezcodes.com/downloads/Lumiere-1.0.17-18.apk',
+    androidApkVersion: '1.0.17',
     androidApkSize: '90 MB',
     supportEmail: 'lumiere@onezcodes.com',
     privacyUrl: '/privacy/',
