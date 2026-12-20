@@ -28,7 +28,6 @@ export const site = {
 
 export const pricing = {
     mmkPerCredit: 100,
-    preparedReadingCredits: 100,
     plusDiscountPercent: 5,
     readerSharePercent: 90,
     answerHours: 72,
