@@ -17,8 +17,8 @@ export const site = {
     // Google Drive direct-download form (https://drive.usercontent.google.com/download?id=<file id>&export=download),
     // not the /file/d/…/view link, which opens Drive's preview page. The file must be shared as
     // "Anyone with the link", or people land on a Google sign-in page.
-    androidApkUrl: 'https://lumiere-desk.onezcodes.com/downloads/Lumiere-1.1.7-35.apk',
-    androidApkVersion: '1.1.7',
+    androidApkUrl: 'https://lumiere-desk.onezcodes.com/downloads/Lumiere-1.1.8-36.apk',
+    androidApkVersion: '1.1.8',
     androidApkSize: '111 MB',
     supportEmail: 'lumiere@onezcodes.com',
     privacyUrl: '/privacy/',
