@@ -1,79 +1,266 @@
-/* The Tarot Desk (TarotDesk.jsx), in the app's Night velvet look. `--s` is pixels per design point. */
+/* The Tarot Desk page (TarotDesk.jsx): the app's reading room at night, in the look chosen in Desk settings (deskStyle.js sets the colours). */
 .desk {
-    --gold: #e5b81e;
-    --gold-bright: #f5d547;
     --desk-text: #f2e9ef;
     --desk-muted: #c9b8c3;
     position: relative;
-    overflow: hidden;
-    overflow: clip;
     isolation: isolate;
-    padding: var(--section) 0;
-    background: #150d13;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow-x: clip;
+    background: var(--night);
     color: var(--desk-text);
 }
-.desk .eyebrow {
-    color: var(--gold-bright);
-}
-.desk .lead {
-    color: var(--desk-muted);
-}
-.desk-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    grid-template-areas: 'head side' 'panel side';
-    grid-template-rows: auto 1fr;
-    column-gap: 48px;
-    align-items: start;
-}
-.desk-head {
-    grid-area: head;
-}
-.desk-side {
-    grid-area: side;
-    position: sticky;
-    top: 88px;
-}
-.desk-panel {
-    grid-area: panel;
-    min-width: 0;
-    margin-top: 28px;
-}
-.desk-panel > div > .btn {
-    margin-top: 16px;
-}
-.desk .btn-mint {
-    background: var(--mint);
-    color: #150d13;
-}
-.desk .btn-mint:hover {
-    background: #eefcef;
+.desk-room {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
 }
 .desk .btn:disabled {
     opacity: 0.5;
     cursor: default;
 }
+.desk .btn-spring {
+    color: #150d13;
+}
 .desk [tabindex='-1']:focus {
     outline: none;
 }
 
-/* ---------- The table ---------- */
+/* ---------- Header ---------- */
+.desk-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 16px 4px;
+}
+.desk-home {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--desk-text);
+    cursor: pointer;
+}
+.desk-home:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+.desk-heading {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+.desk-brand {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    white-space: nowrap;
+}
+.desk-subtitle {
+    color: var(--desk-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+.desk .lang-toggle {
+    display: flex;
+    flex: none;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+}
+.desk .lang-toggle a {
+    display: grid;
+    place-items: center;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 999px;
+    color: var(--desk-text);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.desk .lang-toggle a[aria-current] {
+    background: color-mix(in srgb, var(--gold) 24%, transparent);
+    color: var(--gold-bright);
+}
+
+/* ---------- The scene ---------- */
+.desk-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 32px;
+}
+/* The widest scene that leaves room for the header and the controls. */
 .desk-stage {
-    --s: 1;
+    flex: none;
+    container-type: inline-size;
+    width: min(100vw - 16px, 540px, max(300px, (100vh - 290px) * var(--shape)));
+    width: min(100vw - 16px, 540px, max(300px, (100svh - 290px) * var(--shape)));
+}
+.desk-scene {
+    /* One design point (deskLayout.js). */
+    --u: calc(100cqw / 360);
     position: relative;
     width: 100%;
-    /* On a laptop, leave room for the header and the buttons under the table. */
-    max-width: clamp(320px, calc((100vh - 250px) * 0.935), 540px);
-    aspect-ratio: 360 / 385;
-    margin: 0 auto;
-    scroll-margin-top: 80px;
+    aspect-ratio: var(--shape);
 }
+.desk-logo {
+    position: absolute;
+    top: calc(var(--u) * 5.6);
+    left: calc(var(--u) * 85);
+    width: calc(var(--u) * 190);
+    height: calc(var(--u) * 44);
+    background: linear-gradient(var(--gold-bright), var(--gold));
+    -webkit-mask: url('/brand/lumiere-L-wordmark-on-dark.svg') center / contain no-repeat;
+    mask: url('/brand/lumiere-L-wordmark-on-dark.svg') center / contain no-repeat;
+    opacity: 0.75;
+    animation:
+        desk-appear 1s ease-out 0.2s backwards,
+        desk-glint 12.5s ease-in-out 1.2s infinite;
+}
+/* The gold thread catches the light now and then. */
+@keyframes desk-glint {
+    0%,
+    19%,
+    31%,
+    to {
+        opacity: 0.75;
+    }
+    25% {
+        opacity: 1;
+    }
+}
+.desk-lamp {
+    position: absolute;
+    top: calc(var(--u) * 92.6);
+    width: calc(var(--u) * 54);
+    height: calc(var(--u) * 92);
+    animation: desk-appear 1s ease-out 0.2s backwards;
+}
+.desk-lamp-left {
+    left: calc(var(--u) * 4);
+}
+.desk-lamp-right {
+    right: calc(var(--u) * 4);
+    transform: scaleX(-1);
+}
+.desk-lamp button {
+    position: absolute;
+    inset: -8px;
+    padding: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.desk-lamp button svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.desk-lamp-glow {
+    position: absolute;
+    top: calc(var(--u) * -67);
+    left: calc(var(--u) * -78.44);
+    width: calc(var(--u) * 226);
+    height: calc(var(--u) * 226);
+    pointer-events: none;
+    transition: opacity 250ms ease-out;
+}
+
+/* ---------- Lumi ---------- */
+.desk-lumi {
+    --lean: 0;
+    position: absolute;
+    top: calc(var(--u) * 39);
+    left: calc(var(--u) * 96);
+    width: calc(var(--u) * 168);
+    height: calc(var(--u) * 168);
+    pointer-events: none;
+    animation: desk-lumi-up 500ms ease-out 1.05s backwards;
+}
+.desk-lumi-lean {
+    position: relative;
+    height: 100%;
+    transform: translateX(calc(var(--lean) * 16%)) rotate(calc(var(--lean) * 7deg));
+    transform-origin: 50% 100%;
+    transition: transform 350ms ease-out;
+}
+.desk-lumi img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: desk-float 3.6s ease-in-out infinite;
+}
+.desk-juggled {
+    position: absolute;
+    left: 42.5%;
+    top: 37.5%;
+    width: 15%;
+    aspect-ratio: 74 / 127;
+    background: var(--card-back) center / 100% 100%;
+    animation: desk-juggle 960ms linear infinite;
+}
+.desk-zz {
+    position: absolute;
+    top: 8%;
+    right: 4%;
+    color: var(--mint);
+    font-size: calc(var(--u) * 26);
+    font-weight: 700;
+}
+@keyframes desk-lumi-up {
+    from {
+        opacity: 0;
+        transform: translateY(70%);
+    }
+}
+@keyframes desk-float {
+    50% {
+        transform: translateY(-2.5%);
+    }
+}
+@keyframes desk-juggle {
+    from {
+        transform: translate(-246%, 52%) rotate(-24deg);
+    }
+    50% {
+        transform: translate(0, 20%) rotate(0);
+    }
+    to {
+        transform: translate(246%, 52%) rotate(24deg);
+    }
+}
+@keyframes desk-appear {
+    from {
+        opacity: 0;
+    }
+}
+
+/* ---------- The table ---------- */
 .desk-table {
     position: absolute;
     left: 0;
     transform-origin: 50% 100%;
-    /* LEAN_ZOOM, EYE and TILT from deskLayout.js */
-    transform: scale(1.16) perspective(calc(var(--s) * 416.667px)) rotateX(25deg);
+    /* --zoom, --eye and the tilt are deskLayout.js's */
+    transform: scale(var(--zoom)) perspective(calc(var(--u) * var(--eye))) rotateX(25deg);
 }
 .desk-table:not([data-motion='fan']):not([data-motion='deck']) {
     will-change: transform;
@@ -81,36 +268,62 @@
 .desk-cloth {
     position: absolute;
     inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle calc(var(--s) * 310px) at 50% 40%, #6a3d5e, #3a2034 55%, #221220);
-    box-shadow:
-        0 calc(var(--s) * 18px) calc(var(--s) * 24px) rgba(0, 0, 0, 0.6),
-        inset 0 0 calc(var(--s) * 40px) rgba(0, 0, 0, 0.45);
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    animation: desk-grow 700ms ease-out 350ms backwards;
 }
-.desk-cloth::before,
-.desk-cloth::after {
-    content: '';
-    position: absolute;
-    border-radius: 50%;
+.desk-pool {
+    transition: opacity 250ms ease-out;
 }
-.desk-cloth::before {
-    inset: calc(var(--s) * 2px);
-    border: calc(var(--s) * 2.5px) solid var(--gold);
+.desk-rim {
+    stroke-dasharray: 1;
+    animation: desk-rim 1.1s ease-out 700ms backwards;
 }
-.desk-cloth::after {
-    inset: calc(var(--s) * 12px);
-    border: calc(var(--s) * 1px) solid rgba(245, 213, 71, 0.35);
+@keyframes desk-grow {
+    from {
+        opacity: 0;
+        transform: scale(0.55);
+    }
+}
+@keyframes desk-rim {
+    from {
+        stroke-dashoffset: 1;
+    }
 }
 .desk-slot {
     position: absolute;
     display: grid;
     place-items: center;
-    border: calc(var(--s) * 1px) dashed rgba(229, 184, 30, 0.4);
-    border-radius: calc(var(--s) * 6px);
+    border: calc(var(--u) * 1) dashed color-mix(in srgb, var(--gold) 50%, transparent);
+    border-radius: calc(var(--u) * 5);
+    animation: desk-appear 400ms ease-out;
 }
 .desk-slot-name {
     color: var(--desk-muted);
-    font-size: max(11px, calc(var(--s) * 11px));
+    font-size: max(10px, calc(var(--u) * 10));
+}
+.desk-dust {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    animation: desk-appear 800ms ease-out 1.2s backwards;
+}
+.desk-dust span {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--gold-bright);
+    opacity: 0;
+    animation: desk-rise linear infinite;
+}
+@keyframes desk-rise {
+    20% {
+        opacity: 0.85;
+    }
+    to {
+        transform: translateY(calc(var(--u) * -230));
+        opacity: 0;
+    }
 }
 
 /* ---------- Cards ---------- */
@@ -118,9 +331,26 @@
     position: absolute;
     left: 0;
     top: 0;
-    width: calc(var(--s) * 74px);
-    height: calc(var(--s) * 127px);
+    width: calc(var(--u) * 74);
+    height: calc(var(--u) * 127);
     transform-origin: 50% 0;
+}
+.desk-table[data-motion='deck'] .desk-back {
+    animation:
+        desk-drop 550ms cubic-bezier(0.3, 1.3, 0.5, 1) 1.05s backwards,
+        desk-riffle 900ms ease-in-out 1.75s;
+}
+@keyframes desk-riffle {
+    30%,
+    70% {
+        transform: translateX(calc(var(--u) * 44 * var(--side))) rotate(calc(9deg * var(--side)));
+    }
+}
+@keyframes desk-drop {
+    from {
+        opacity: 0;
+        transform: translateY(calc(var(--u) * -200)) scale(1.3);
+    }
 }
 .desk-table[data-motion='open'] .desk-card {
     transition: transform 700ms cubic-bezier(0.3, 1.25, 0.5, 1) var(--delay);
@@ -142,48 +372,32 @@
 .desk-back {
     position: absolute;
     inset: 0;
-    border: calc(var(--s) * 1.5px) solid var(--gold);
-    border-radius: calc(var(--s) * 6px);
-    background: radial-gradient(circle at 50% 50%, #5a3350, #2d1729);
+    border-radius: calc(var(--u) * 6);
+    background: var(--card-back) center / 100% 100%;
     transition: transform 120ms ease-out;
 }
-/* The card under the pointer slides out: 16 points on the cloth, here inside a card drawn at 30/74. */
+/* The card under the pointer slides out: 16 points on the cloth, here inside a card drawn smaller (--lift). */
 .desk-card[data-lifted] .desk-back {
-    transform: translateY(calc(var(--s) * 39.467px));
-    border-color: var(--gold-bright);
-    background: radial-gradient(circle at 50% 50%, #8a5179, #4a2743);
-    box-shadow: 0 0 calc(var(--s) * 22px) var(--gold-bright);
+    transform: translateY(calc(var(--u) * var(--lift)));
+    box-shadow: 0 0 calc(var(--u) * 24) calc(var(--u) * 3) var(--gold-bright);
 }
 .desk-card-inner {
     position: absolute;
     inset: 0;
     transform-style: preserve-3d;
 }
-.desk-back-full,
+.desk-card-inner .desk-back,
 .desk-front {
-    border-width: calc(var(--s) * 1px);
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    box-shadow: 0 calc(var(--s) * 3px) calc(var(--s) * 8px) rgba(0, 0, 0, 0.45);
-}
-.desk-back-full {
-    background:
-        url('/brand/lumiere-mark.svg') center / 62% no-repeat,
-        radial-gradient(circle at 50% 50%, #5a3350, #2d1729);
-}
-.desk-back-full::after {
-    content: '';
-    position: absolute;
-    inset: 8%;
-    border: 1px solid rgba(229, 184, 30, 0.3);
-    border-radius: calc(var(--s) * 3px);
+    box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 8) rgba(0, 0, 0, 0.45);
 }
 .desk-front {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    border: calc(var(--s) * 1px) solid var(--gold);
-    border-radius: calc(var(--s) * 6px);
+    border: calc(var(--u) * 1) solid var(--gold);
+    border-radius: calc(var(--u) * 6);
     background: #f4ecd9;
     transform: rotateY(180deg);
 }
@@ -211,6 +425,68 @@
         transform: rotateY(180deg) scale(1);
     }
 }
+/* While the cards speak, each glows in turn. */
+.desk[data-stage='speaking'] .desk-front {
+    animation:
+        desk-speak 1.1s ease-in-out var(--glow-delay),
+        desk-circle 0.8s ease-out 1.6s forwards;
+}
+.desk[data-stage='speaking'] .desk-table .desk-card.is-laid {
+    transition: none;
+}
+/* The rest of the deck leaves the table to the three cards. */
+.desk[data-stage='turning'] .desk-card:not(.is-laid),
+.desk[data-stage='speaking'] .desk-card:not(.is-laid) {
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+}
+@keyframes desk-circle {
+    to {
+        box-shadow: 0 0 calc(var(--u) * 20) calc(var(--u) * 3) var(--gold);
+    }
+}
+/* A gold line joins the cards, then gives way to the light they circle. */
+.desk-link {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--gold-bright);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 calc(var(--u) * 4) var(--gold));
+    animation: desk-vanish 0.8s ease-out 1.6s forwards;
+}
+.desk-link path {
+    stroke-dasharray: 1;
+    animation: desk-rim 1.4s ease-out 0.2s backwards;
+}
+@keyframes desk-vanish {
+    to {
+        opacity: 0;
+    }
+}
+.desk-light {
+    position: absolute;
+    width: calc(var(--u) * 96);
+    height: calc(var(--u) * 96);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #fff6d6, color-mix(in srgb, var(--gold-bright) 70%, transparent) 50%, transparent);
+    animation:
+        desk-appear 0.8s ease-out 1.6s backwards,
+        desk-pulse 1.57s ease-in-out 1.6s infinite;
+}
+@keyframes desk-pulse {
+    50% {
+        transform: scale(1.2);
+    }
+}
+@keyframes desk-speak {
+    50% {
+        box-shadow: 0 0 calc(var(--u) * 26) calc(var(--u) * 6) var(--gold-bright);
+    }
+}
 
 /* ---------- Touch and keyboard ---------- */
 .desk-fan-layer,
@@ -234,10 +510,71 @@
     cursor: default;
 }
 
+/* ---------- A card held up to look at ---------- */
+.desk-closeup {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--desk-text);
+}
+.desk-closeup::backdrop {
+    background: rgba(0, 0, 0, 0.78);
+}
+.desk-closeup button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.desk-closeup button:focus-visible {
+    outline-offset: -6px;
+}
+.desk-closeup img {
+    width: min(68vw, 340px, (100vh - 230px) * 0.583);
+    height: auto;
+    border: 1px solid var(--gold);
+    border-radius: 16px;
+    box-shadow: 0 0 40px color-mix(in srgb, var(--gold) 55%, transparent);
+    animation: desk-raise 450ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.desk-closeup-place {
+    color: var(--gold-bright);
+    font-size: 19px;
+    font-weight: 700;
+}
+.desk-closeup-hint {
+    color: var(--desk-muted);
+    font-size: 14px;
+}
+@keyframes desk-raise {
+    from {
+        opacity: 0;
+        translate: 0 120px;
+        scale: 0.55;
+    }
+}
+
 /* ---------- Under the table ---------- */
 .desk-bar {
-    min-height: 108px;
-    margin-top: 14px;
+    width: 100%;
+    max-width: 460px;
+    min-height: 124px;
+    margin-top: 8px;
     text-align: center;
 }
 .desk-hint {
@@ -253,12 +590,30 @@
 .desk-bar .desk-actions {
     justify-content: center;
 }
+.desk-panel {
+    width: 100%;
+    max-width: 460px;
+    min-width: 0;
+}
+.desk[data-stage='reading'] .desk-panel {
+    max-width: 640px;
+    margin-top: 16px;
+}
+.desk-panel [role='alert'] .btn {
+    margin-top: 16px;
+}
 
 /* ---------- Topic and question ---------- */
 .desk-form {
     display: grid;
-    justify-items: start;
-    gap: 18px;
+    gap: 12px;
+    animation: desk-controls 400ms ease-out 600ms backwards;
+}
+@keyframes desk-controls {
+    from {
+        opacity: 0;
+        transform: translateY(48px);
+    }
 }
 .desk-topics {
     display: flex;
@@ -283,30 +638,28 @@
 .desk-topic span {
     display: flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 18px;
-    border: 1px solid rgba(242, 233, 239, 0.25);
+    min-height: 40px;
+    padding: 0 15px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 999px;
+    background: color-mix(in srgb, var(--night) 60%, transparent);
+    font-size: 15px;
     font-weight: 600;
 }
 .desk-topic input:checked + span {
-    border-color: var(--gold-bright);
-    background: rgba(245, 213, 71, 0.14);
-    color: var(--gold-bright);
+    border-color: var(--gold);
+    background: color-mix(in srgb, var(--gold) 22%, transparent);
 }
 .desk-topic input:focus-visible + span {
     outline: 2px solid var(--spring);
     outline-offset: 2px;
 }
-.desk-question {
-    width: 100%;
-}
 .desk-question input {
     width: 100%;
-    padding: 16px 20px;
-    border: 1px solid rgba(242, 233, 239, 0.25);
+    padding: 13px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.06);
+    background: color-mix(in srgb, var(--night) 94%, #fff);
     color: var(--desk-text);
     font: inherit;
 }
@@ -314,18 +667,56 @@
     color: var(--desk-muted);
 }
 .desk-question input:focus {
-    outline: 2px solid var(--spring);
+    outline: 2px solid var(--gold);
     outline-offset: 1px;
+}
+.desk-daily {
+    color: var(--desk-muted);
+    font-size: 14px;
+    text-align: center;
 }
 
 /* ---------- The reading ---------- */
 .desk-reading {
     padding: 26px;
-    border: 1px solid rgba(229, 184, 30, 0.3);
+    border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
     border-radius: 20px;
-    background: #211920; /* solid, so the stars don't show through the text */
-    scroll-margin-top: 88px;
+    background: color-mix(in srgb, var(--night) 96%, #fff);
     animation: desk-fade 350ms ease;
+}
+/* A burst of light as the reading opens. */
+.desk-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    background: radial-gradient(circle 360px, rgba(255, 246, 214, 0.95), color-mix(in srgb, var(--gold-bright) 50%, transparent) 50%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    animation: desk-burst 900ms ease-out;
+}
+@keyframes desk-burst {
+    from {
+        opacity: 1;
+    }
+}
+.desk-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+.desk-row img {
+    width: 52px;
+    height: auto;
+    border-radius: 5px;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 50%, transparent);
+    animation: desk-popup 450ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+@keyframes desk-popup {
+    from {
+        opacity: 0;
+        scale: 0.4;
+    }
 }
 @keyframes desk-fade {
     from {
@@ -357,7 +748,7 @@
 }
 .desk-chips li {
     padding: 3px 12px;
-    border: 1px solid rgba(245, 213, 71, 0.45);
+    border: 1px solid color-mix(in srgb, var(--gold-bright) 45%, transparent);
     border-radius: 999px;
     color: var(--gold-bright);
     font-size: 14px;
@@ -414,24 +805,201 @@
     margin-top: 0;
 }
 
-@media (max-width: 900px) {
-    .desk-inner {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: 'head' 'side' 'panel';
-        grid-template-rows: auto;
+/* ---------- After the day's reading ---------- */
+.desk-download-title {
+    margin-bottom: 4px;
+    font-size: 19px;
+    font-weight: 700;
+}
+.desk-reading .desk-download {
+    margin-top: 24px;
+    padding-top: 22px;
+    border-top: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+}
+
+/* ---------- Desk settings ---------- */
+.desk-settings {
+    width: min(480px, 100vw - 24px);
+    max-width: none;
+    max-height: min(760px, 100vh - 24px);
+    max-height: min(760px, 100dvh - 24px);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+    border-radius: 24px;
+    background: var(--night);
+    color: var(--desk-text);
+}
+.desk-settings[open] {
+    display: flex;
+    animation: desk-pop 220ms ease-out;
+}
+.desk-settings::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+}
+@keyframes desk-pop {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
     }
+}
+.desk-settings form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+.desk-settings header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 10px 6px 20px;
+}
+.desk-settings h2 {
+    font-size: 19px;
+    font-weight: 700;
+}
+.desk-settings header button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+.desk-settings-body {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    min-height: 0;
+    padding: 4px 20px 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.desk-settings-body p {
+    color: var(--desk-muted);
+    font-size: 13px;
+}
+.desk-settings footer {
+    padding: 12px 20px 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.desk-settings footer .btn {
+    width: 100%;
+}
+.desk-preview {
+    display: grid;
+    place-items: center;
+    height: 212px;
+}
+.desk-preview > div {
+    position: relative;
+}
+.desk-preview .desk-cloth,
+.desk-preview .desk-rim {
+    animation: none;
+}
+.desk-preview-cards {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.desk-preview-cards span {
+    aspect-ratio: 74 / 127;
+    background: var(--card-back) center / 100% 100%;
+}
+.desk-choices {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.desk-choices legend {
+    margin-bottom: 8px;
+    padding: 0;
+    color: var(--desk-muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+.desk-choices > div {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 8px;
+}
+.desk-choice {
+    position: relative;
+    cursor: pointer;
+}
+.desk-choice input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.desk-choice span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 100%;
+    min-height: 48px;
+    padding: 8px 4px;
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+}
+.desk-choice input:checked + span {
+    border-color: var(--gold);
+    background: color-mix(in srgb, var(--gold) 16%, transparent);
+}
+.desk-choice input:focus-visible + span {
+    outline: 2px solid var(--spring);
+    outline-offset: 2px;
+}
+.desk-swatch {
+    width: 60px;
+    height: 40px;
+    border: 1.5px solid;
+    border-radius: 50%;
+}
+
+@media (max-width: 480px) {
+    /* The topics take two rows here. */
     .desk-stage {
-        max-width: 540px;
+        width: min(100vw - 16px, max(264px, (100vh - 345px) * var(--shape)));
+        width: min(100vw - 16px, max(264px, (100svh - 345px) * var(--shape)));
     }
-    .desk-side {
-        position: static;
-        margin-top: 20px;
+    .desk-header {
+        gap: 8px;
+        padding-inline: 12px;
     }
-    .desk-panel {
-        margin-top: 0;
+    /* The topic is right below while choosing. */
+    .desk[data-stage='choose'] .desk-subtitle {
+        display: none;
     }
-    .desk-bar:not(:has(.desk-actions)) {
-        min-height: 0;
+    /* Room for the sound and settings buttons: only the other language shows. */
+    .desk .lang-toggle a[aria-current] {
+        display: none;
+    }
+    .desk-brand {
+        letter-spacing: 0.14em;
+    }
+    .desk .lang-toggle a {
+        padding: 0 9px;
     }
     .desk-reading {
         padding: 20px;
@@ -442,7 +1010,13 @@
     .desk-table[data-motion] .desk-card {
         transition: transform 200ms ease !important;
     }
-    .desk-back {
+    .desk-link {
+        display: none;
+    }
+    .desk-back,
+    .desk-lumi-lean,
+    .desk-pool,
+    .desk-lamp-glow {
         transition: none;
     }
 }

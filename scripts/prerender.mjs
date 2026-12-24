@@ -18,22 +18,25 @@ const dist = path.join(root, 'dist');
 const serverDir = path.join(root, 'dist-ssr');
 
 const { render, LANGUAGES } = await import(pathToFileURL(path.join(serverDir, 'entry-server.js')).href);
-const { siteUrl, pageUrl, shareImage, hreflang, structuredData, appStoreId, ROBOTS } = await import(pathToFileURL(path.join(root, 'src/seo.js')).href);
+const { siteUrl, pageUrl, pageSeo, shareImage, hreflang, appStoreId, ROBOTS } = await import(pathToFileURL(path.join(root, 'src/seo.js')).href);
 
 const { legalPage } = await import(pathToFileURL(path.join(root, 'src/legal-page.js')).href);
 const { betaPage, androidBetaPage } = await import(pathToFileURL(path.join(root, 'src/beta-page.js')).href);
 const { pricing, site } = await import(pathToFileURL(path.join(root, 'src/content/site.js')).href);
-const template = await readFile(path.join(dist, 'index.html'), 'utf8');
+// The home page and the Tarot Desk, each with its own built HTML to fill in.
+const PAGES = ['', 'tarot-desk/'];
+const templates = Object.fromEntries(await Promise.all(PAGES.map(async (page) => [page, await readFile(path.join(dist, page, 'index.html'), 'utf8')])));
 const langs = Object.values(LANGUAGES);
 
 const attr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const urlFor = (lang) => pageUrl(LANGUAGES[lang].meta.path);
+const urlFor = (lang, page = '') => pageUrl(LANGUAGES[lang].meta.path + page);
 // JSON inside <script> must not be able to close the tag.
 const json = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
-function head(copy) {
-    const { meta, seo } = copy;
-    const url = urlFor(meta.lang);
+function head(copy, page) {
+    const { meta } = copy;
+    const seo = pageSeo(copy, page);
+    const { url } = seo;
     const image = shareImage(meta.lang);
     const tags = [
         `<title>${attr(seo.title)}</title>`,
@@ -41,8 +44,8 @@ function head(copy) {
         `<meta name="robots" content="${ROBOTS}" />`,
         `<meta name="application-name" content="Lumière" />`,
         `<link rel="canonical" href="${url}" />`,
-        ...langs.map((other) => `<link rel="alternate" hreflang="${hreflang(other.meta.lang)}" href="${urlFor(other.meta.lang)}" />`),
-        `<link rel="alternate" hreflang="x-default" href="${urlFor('en')}" />`,
+        ...langs.map((other) => `<link rel="alternate" hreflang="${hreflang(other.meta.lang)}" href="${urlFor(other.meta.lang, page)}" />`),
+        `<link rel="alternate" hreflang="x-default" href="${urlFor('en', page)}" />`,
         `<link rel="sitemap" type="application/xml" title="Sitemap" href="${siteUrl}/sitemap.xml" />`,
         `<meta property="og:type" content="website" />`,
         `<meta property="og:site_name" content="Lumière" />`,
@@ -62,7 +65,7 @@ function head(copy) {
         `<meta name="twitter:description" content="${attr(seo.shareDescription)}" />`,
         `<meta name="twitter:image" content="${image}" />`,
         `<meta name="twitter:image:alt" content="${attr(seo.imageAlt)}" />`,
-        `<script type="application/ld+json">${json(structuredData(copy))}</script>`,
+        `<script type="application/ld+json">${json(seo.data)}</script>`,
     ];
     if (appStoreId()) {
         // Safari on iPhone shows its own "Open / Get" banner for the app.
@@ -76,12 +79,13 @@ function head(copy) {
     return tags.join('\n        ');
 }
 
-function page(copy) {
+function fill(copy, page) {
     const { lang } = copy.meta;
+    const template = templates[page];
     const replaced = template
-        .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
-        .replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, head(copy))
-        .replace('<div id="root"></div>', `<div id="root">${render(lang)}</div>`);
+        .replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
+        .replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, head(copy, page))
+        .replace('<div id="root"></div>', `<div id="root">${render(lang, page)}</div>`);
     if (replaced === template || !replaced.includes('rel="canonical"') || replaced.includes('<div id="root"></div>')) {
         throw new Error('index.html is missing the <!--seo--> block or the empty #root it expects.');
     }
@@ -89,38 +93,41 @@ function page(copy) {
     return replaced;
 }
 
-for (const copy of langs) {
-    const file = path.join(dist, copy.meta.path, 'index.html');
-    await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, page(copy));
-    console.log(`prerendered ${copy.meta.path} → ${path.relative(root, file)}`);
+for (const page of PAGES) {
+    for (const copy of langs) {
+        const address = copy.meta.path + page;
+        const file = path.join(dist, address, 'index.html');
+        await mkdir(path.dirname(file), { recursive: true });
+        await writeFile(file, fill(copy, page));
+        console.log(`prerendered ${address} → ${path.relative(root, file)}`);
+    }
 }
 
 await writeFile(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
 
-const alternates = langs.map((copy) => `    <xhtml:link rel="alternate" hreflang="${hreflang(copy.meta.lang)}" href="${urlFor(copy.meta.lang)}" />`).join('\n');
+const alternates = (page) => langs.map((copy) => `    <xhtml:link rel="alternate" hreflang="${hreflang(copy.meta.lang)}" href="${urlFor(copy.meta.lang, page)}" />`).join('\n');
 // When the page last changed (its copy, sections or screenshots), not when it was built, so a
 // redeploy alone doesn't tell crawlers there is something new. Falls back to today outside git.
 function lastChanged() {
     try {
-        return execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src', 'public/screens', 'index.html'], { cwd: root, encoding: 'utf8' }).trim() || null;
+        return execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src', 'public/screens', 'index.html', 'tarot-desk'], { cwd: root, encoding: 'utf8' }).trim() || null;
     } catch {
         return null;
     }
 }
 const today = lastChanged() ?? new Date().toISOString().slice(0, 10);
-const urls = langs
-    .map((copy) => {
+const urls = PAGES.flatMap((page) => langs.map((copy) => [page, copy]))
+    .map(([page, copy]) => {
         const image = shareImage(copy.meta.lang);
-        const priority = copy.meta.lang === 'en' ? '1.0' : '0.9';
+        const priority = page ? '0.8' : copy.meta.lang === 'en' ? '1.0' : '0.9';
         return [
             '  <url>',
-            `    <loc>${urlFor(copy.meta.lang)}</loc>`,
+            `    <loc>${urlFor(copy.meta.lang, page)}</loc>`,
             `    <lastmod>${today}</lastmod>`,
             '    <changefreq>monthly</changefreq>',
             `    <priority>${priority}</priority>`,
-            alternates,
-            `    <xhtml:link rel="alternate" hreflang="x-default" href="${urlFor('en')}" />`,
+            alternates(page),
+            `    <xhtml:link rel="alternate" hreflang="x-default" href="${urlFor('en', page)}" />`,
             '    <image:image>',
             `      <image:loc>${image}</image:loc>`,
             `      <image:title>${attr(copy.seo.imageAlt)}</image:title>`,
@@ -196,12 +203,14 @@ await writeFile(
 
 > ${en.seo.description}
 
-Lumière is an iPhone astrology app for people in Myanmar. It includes a monthly reading for each of the 12 signs, a Western birth chart (for life, this year and today, with a life timeline), a personal Destiny Matrix, Mahabote (Myanmar weekday astrology: animal, direction and planet), compatibility for two birthdays, yes-or-no tarot, monthly wallpapers, party games for friends (Who am I? and Now you know me), and real readers you can ask or book. Basic is free; Plus is monthly and new members get 7 days free. Personal readings, bookings and gift cards use credits at ${pricing.mmkPerCredit} MMK each. The site and the app are in Burmese and English.
+Lumière is an iPhone astrology app for people in Myanmar. It includes a monthly reading for each of the 12 signs, a Western birth chart (for life, this year and today, with a life timeline), a personal Destiny Matrix, Mahabote (Myanmar weekday astrology: animal, direction and planet), compatibility for two birthdays, yes-or-no tarot, a Tarot Desk (draw 1, 3, 5 or 7 cards), monthly wallpapers, party games for friends (Who am I? and Now you know me), and real readers you can ask or book. Basic is free; Plus is monthly and new members get 7 days free. Personal readings, bookings and gift cards use credits at ${pricing.mmkPerCredit} MMK each. The site and the app are in Burmese and English.
 
 ## Pages
 
 - [English](${urlFor('en')}): ${en.seo.title}
 - [Burmese](${urlFor('my')}): ${my.seo.title}
+- [Tarot Desk](${urlFor('en', 'tarot-desk/')}): ${en.tarot.seo.description}
+- [Tarot Desk in Burmese](${urlFor('my', 'tarot-desk/')}): ${my.tarot.seo.title}
 
 ## English
 

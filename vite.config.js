@@ -10,6 +10,19 @@ import { acceptNotify } from './src/launch.js'
 import { legalPage } from './src/legal-page.js'
 import { ROBOTS, siteUrl } from './src/seo.js'
 
+/** The Tarot Desk's Burmese address has no file until the build writes it: serve the English one, which reads its language from the URL. */
+function deskDev() {
+    return {
+        name: 'desk',
+        configureServer(server) {
+            server.middlewares.use((req, _res, next) => {
+                req.url = req.url?.replace(/^\/(?:my\/)?tarot-desk\/?(?=\?|$)/, '/tarot-desk/index.html')
+                next()
+            })
+        },
+    }
+}
+
 /** Dev-only stand-in for the worker's /api/notify. Signups append to .data/launch-list.ndjson. */
 function launchListDev() {
     const file = path.resolve('.data/launch-list.ndjson')
@@ -68,6 +81,8 @@ function launchListDev() {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
-    plugins: [react(), launchListDev()],
-})
+export default defineConfig(({ isSsrBuild }) => ({
+    plugins: [react(), launchListDev(), deskDev()],
+    // The server build (--ssr) names its own entry.
+    build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', 'tarot-desk/index.html'] } },
+}))
