@@ -29,6 +29,8 @@
   Cache-Control: public, max-age=604800
 /tarot/*
   Cache-Control: public, max-age=604800
+/lumi/*
+  Cache-Control: public, max-age=604800
 /brand/*
   Cache-Control: public, max-age=604800
 /og/*

@@ -1,0 +1,448 @@
+/* The Tarot Desk (TarotDesk.jsx), in the app's Night velvet look. `--s` is pixels per design point. */
+.desk {
+    --gold: #e5b81e;
+    --gold-bright: #f5d547;
+    --desk-text: #f2e9ef;
+    --desk-muted: #c9b8c3;
+    position: relative;
+    overflow: hidden;
+    overflow: clip;
+    isolation: isolate;
+    padding: var(--section) 0;
+    background: #150d13;
+    color: var(--desk-text);
+}
+.desk .eyebrow {
+    color: var(--gold-bright);
+}
+.desk .lead {
+    color: var(--desk-muted);
+}
+.desk-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-areas: 'head side' 'panel side';
+    grid-template-rows: auto 1fr;
+    column-gap: 48px;
+    align-items: start;
+}
+.desk-head {
+    grid-area: head;
+}
+.desk-side {
+    grid-area: side;
+    position: sticky;
+    top: 88px;
+}
+.desk-panel {
+    grid-area: panel;
+    min-width: 0;
+    margin-top: 28px;
+}
+.desk-panel > div > .btn {
+    margin-top: 16px;
+}
+.desk .btn-mint {
+    background: var(--mint);
+    color: #150d13;
+}
+.desk .btn-mint:hover {
+    background: #eefcef;
+}
+.desk .btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.desk [tabindex='-1']:focus {
+    outline: none;
+}
+
+/* ---------- The table ---------- */
+.desk-stage {
+    --s: 1;
+    position: relative;
+    width: 100%;
+    /* On a laptop, leave room for the header and the buttons under the table. */
+    max-width: clamp(320px, calc((100vh - 250px) * 0.935), 540px);
+    aspect-ratio: 360 / 385;
+    margin: 0 auto;
+    scroll-margin-top: 80px;
+}
+.desk-table {
+    position: absolute;
+    left: 0;
+    transform-origin: 50% 100%;
+    /* LEAN_ZOOM, EYE and TILT from deskLayout.js */
+    transform: scale(1.16) perspective(calc(var(--s) * 416.667px)) rotateX(25deg);
+}
+.desk-table:not([data-motion='fan']):not([data-motion='deck']) {
+    will-change: transform;
+}
+.desk-cloth {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle calc(var(--s) * 310px) at 50% 40%, #6a3d5e, #3a2034 55%, #221220);
+    box-shadow:
+        0 calc(var(--s) * 18px) calc(var(--s) * 24px) rgba(0, 0, 0, 0.6),
+        inset 0 0 calc(var(--s) * 40px) rgba(0, 0, 0, 0.45);
+}
+.desk-cloth::before,
+.desk-cloth::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+}
+.desk-cloth::before {
+    inset: calc(var(--s) * 2px);
+    border: calc(var(--s) * 2.5px) solid var(--gold);
+}
+.desk-cloth::after {
+    inset: calc(var(--s) * 12px);
+    border: calc(var(--s) * 1px) solid rgba(245, 213, 71, 0.35);
+}
+.desk-slot {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    border: calc(var(--s) * 1px) dashed rgba(229, 184, 30, 0.4);
+    border-radius: calc(var(--s) * 6px);
+}
+.desk-slot-name {
+    color: var(--desk-muted);
+    font-size: max(11px, calc(var(--s) * 11px));
+}
+
+/* ---------- Cards ---------- */
+.desk-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--s) * 74px);
+    height: calc(var(--s) * 127px);
+    transform-origin: 50% 0;
+}
+.desk-table[data-motion='open'] .desk-card {
+    transition: transform 700ms cubic-bezier(0.3, 1.25, 0.5, 1) var(--delay);
+}
+.desk-table[data-motion='gather'] .desk-card {
+    transition: transform 650ms ease-in-out;
+}
+.desk-table[data-motion='split'] .desk-card,
+.desk-table[data-motion='join'] .desk-card {
+    transition: transform 240ms ease-in-out;
+}
+.desk-table .desk-card.is-laid {
+    z-index: 2;
+    transition: transform 600ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.desk-table[data-motion='fan'] .desk-card.is-returning {
+    transition: transform 500ms ease-out;
+}
+.desk-back {
+    position: absolute;
+    inset: 0;
+    border: calc(var(--s) * 1.5px) solid var(--gold);
+    border-radius: calc(var(--s) * 6px);
+    background: radial-gradient(circle at 50% 50%, #5a3350, #2d1729);
+    transition: transform 120ms ease-out;
+}
+/* The card under the pointer slides out: 16 points on the cloth, here inside a card drawn at 30/74. */
+.desk-card[data-lifted] .desk-back {
+    transform: translateY(calc(var(--s) * 39.467px));
+    border-color: var(--gold-bright);
+    background: radial-gradient(circle at 50% 50%, #8a5179, #4a2743);
+    box-shadow: 0 0 calc(var(--s) * 22px) var(--gold-bright);
+}
+.desk-card-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+.desk-back-full,
+.desk-front {
+    border-width: calc(var(--s) * 1px);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-shadow: 0 calc(var(--s) * 3px) calc(var(--s) * 8px) rgba(0, 0, 0, 0.45);
+}
+.desk-back-full {
+    background:
+        url('/brand/lumiere-mark.svg') center / 62% no-repeat,
+        radial-gradient(circle at 50% 50%, #5a3350, #2d1729);
+}
+.desk-back-full::after {
+    content: '';
+    position: absolute;
+    inset: 8%;
+    border: 1px solid rgba(229, 184, 30, 0.3);
+    border-radius: calc(var(--s) * 3px);
+}
+.desk-front {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border: calc(var(--s) * 1px) solid var(--gold);
+    border-radius: calc(var(--s) * 6px);
+    background: #f4ecd9;
+    transform: rotateY(180deg);
+}
+.desk-front img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.desk img.is-reversed {
+    transform: rotate(180deg);
+}
+.desk-card.is-turned .desk-card-inner {
+    transform: rotateY(180deg);
+    animation: desk-turn 550ms ease-in-out var(--turn-delay) backwards;
+}
+@keyframes desk-turn {
+    from {
+        transform: rotateY(0) scale(1);
+    }
+    50% {
+        transform: rotateY(90deg) scale(1.2);
+    }
+    to {
+        transform: rotateY(180deg) scale(1);
+    }
+}
+
+/* ---------- Touch and keyboard ---------- */
+.desk-fan-layer,
+.desk-card-button {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.desk-fan-layer {
+    /* Moving along the fan is sideways, so a swipe up still scrolls the page. */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+.desk-fan-layer[aria-disabled='true'] {
+    cursor: default;
+}
+
+/* ---------- Under the table ---------- */
+.desk-bar {
+    min-height: 108px;
+    margin-top: 14px;
+    text-align: center;
+}
+.desk-hint {
+    min-height: 1.6em;
+    color: var(--desk-muted);
+}
+.desk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+.desk-bar .desk-actions {
+    justify-content: center;
+}
+
+/* ---------- Topic and question ---------- */
+.desk-form {
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+}
+.desk-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.desk-topic {
+    position: relative;
+    cursor: pointer;
+}
+.desk-topic input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.desk-topic span {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid rgba(242, 233, 239, 0.25);
+    border-radius: 999px;
+    font-weight: 600;
+}
+.desk-topic input:checked + span {
+    border-color: var(--gold-bright);
+    background: rgba(245, 213, 71, 0.14);
+    color: var(--gold-bright);
+}
+.desk-topic input:focus-visible + span {
+    outline: 2px solid var(--spring);
+    outline-offset: 2px;
+}
+.desk-question {
+    width: 100%;
+}
+.desk-question input {
+    width: 100%;
+    padding: 16px 20px;
+    border: 1px solid rgba(242, 233, 239, 0.25);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--desk-text);
+    font: inherit;
+}
+.desk-question input::placeholder {
+    color: var(--desk-muted);
+}
+.desk-question input:focus {
+    outline: 2px solid var(--spring);
+    outline-offset: 1px;
+}
+
+/* ---------- The reading ---------- */
+.desk-reading {
+    padding: 26px;
+    border: 1px solid rgba(229, 184, 30, 0.3);
+    border-radius: 20px;
+    background: #211920; /* solid, so the stars don't show through the text */
+    scroll-margin-top: 88px;
+    animation: desk-fade 350ms ease;
+}
+@keyframes desk-fade {
+    from {
+        opacity: 0;
+    }
+}
+.desk-asked {
+    margin-bottom: 12px;
+    color: var(--desk-muted);
+    font-size: 15px;
+    font-style: italic;
+    overflow-wrap: anywhere;
+}
+.desk-headline {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.8;
+}
+.desk-reading [lang='my'] {
+    font-family: var(--font-latin), var(--font-myanmar);
+}
+.desk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.desk-chips li {
+    padding: 3px 12px;
+    border: 1px solid rgba(245, 213, 71, 0.45);
+    border-radius: 999px;
+    color: var(--gold-bright);
+    font-size: 14px;
+}
+.desk-line {
+    margin-top: 8px;
+    line-height: 1.9;
+}
+.desk-each {
+    margin-top: 26px;
+    font-size: 17px;
+    font-weight: 700;
+}
+.desk-cards {
+    display: grid;
+    gap: 20px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.desk-cards li {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+.desk-cards img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+.desk-cards strong,
+.desk-place,
+.desk-keywords {
+    display: block;
+}
+.desk-place {
+    color: var(--gold-bright);
+    font-size: 14px;
+}
+.desk-keywords {
+    color: var(--desk-muted);
+    font-size: 14px;
+}
+.desk-note {
+    margin-top: 18px;
+    color: var(--desk-muted);
+    font-size: 14px;
+}
+.desk-note + .desk-headline {
+    margin-top: 6px;
+}
+.desk-reading > .desk-note:first-child {
+    margin-top: 0;
+}
+
+@media (max-width: 900px) {
+    .desk-inner {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: 'head' 'side' 'panel';
+        grid-template-rows: auto;
+    }
+    .desk-stage {
+        max-width: 540px;
+    }
+    .desk-side {
+        position: static;
+        margin-top: 20px;
+    }
+    .desk-panel {
+        margin-top: 0;
+    }
+    .desk-bar:not(:has(.desk-actions)) {
+        min-height: 0;
+    }
+    .desk-reading {
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .desk-table[data-motion] .desk-card {
+        transition: transform 200ms ease !important;
+    }
+    .desk-back {
+        transition: none;
+    }
+}

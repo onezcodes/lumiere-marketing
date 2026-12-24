@@ -14,7 +14,7 @@ import Wallpapers from './components/Wallpapers';
 import LazySection from './components/LazySection';
 import { lazy } from 'react';
 
-const Tarot = lazy(() => import('./components/Tarot'));
+const TarotDesk = lazy(() => import('./components/TarotDesk'));
 const SignFinder = lazy(() => import('./components/SignFinder'));
 import { LanguageProvider } from './i18n';
 import { ThemeProvider } from './theme';
@@ -27,8 +27,8 @@ export default function App({ initialLang }) {
                 <main>
                     <Hero />
                     <Highlights />
-                    <LazySection id="tarot" minHeight={760}>
-                        <Tarot />
+                    <LazySection id="tarot" minHeight={940}>
+                        <TarotDesk />
                     </LazySection>
                     <LazySection id="finder" minHeight={640}>
                         <SignFinder />
