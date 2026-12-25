@@ -23,7 +23,7 @@ export const site = {
     // The Tarot Desk's AI reading. Cloudflare › Turnstile › Add widget, for this site's address, gives a
     // site key (public: paste it here) and a secret key (never here: `npx wrangler secret put
     // TURNSTILE_SECRET`). Null keeps the AI off and the desk shows its prepared reading.
-    turnstileSiteKey: null,
+    turnstileSiteKey: '0x4AAAAAAHBcWk3liVDQIonz',
     supportEmail: 'lumiere@onezcodes.com',
     privacyUrl: '/privacy/',
     termsUrl: '/terms/',
