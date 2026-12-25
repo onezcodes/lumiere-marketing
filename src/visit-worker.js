@@ -10,6 +10,8 @@ import { siteUrl } from './seo.js';
  */
 const PAGES = ['home', 'tarot_desk', 'ios_beta', 'android_beta', 'other'];
 const LANGS = ['en', 'my'];
+/** Here, not in wrangler.toml: a [vars] entry there stops Cloudflare's preview builds. */
+const LUMIERE_API = 'https://lumiere-desk.onezcodes.com/api/v1';
 const HOST = new URL(siteUrl).hostname;
 const MIN_SECRET = 32;
 const MAX_BODY = 200;
@@ -66,7 +68,7 @@ async function passOn(visit, address, browser, env) {
         const body = JSON.stringify(visit);
         const timestamp = String(Math.floor(now / 1000));
         const nonce = crypto.randomUUID();
-        const response = await fetch(`${env.LUMIERE_API}/web/visits`, {
+        const response = await fetch(`${env.LUMIERE_API ?? LUMIERE_API}/web/visits`, {
             method: 'POST',
             headers: {
                 'content-type': 'application/json',
@@ -94,7 +96,7 @@ export async function visit(request, env, ctx) {
 
     const address = request.headers.get('cf-connecting-ip');
     const browser = request.headers.get('user-agent');
-    const ready = env.LUMIERE_API && env.LUMIERE_WEBSITE_SECRET?.length >= MIN_SECRET && env.VISITOR_KEY?.length >= MIN_SECRET;
+    const ready = env.LUMIERE_WEBSITE_SECRET?.length >= MIN_SECRET && env.VISITOR_KEY?.length >= MIN_SECRET;
     if (ready && address && browser && !BOTS.test(browser) && isOurPage(request)) {
         const seen = await readVisit(request);
         if (seen) ctx.waitUntil(passOn(seen, address, browser, env));
