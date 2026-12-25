@@ -13,9 +13,10 @@ html_handling = "auto-trailing-slash"
 # binding = "NOTIFY"
 # id = ""
 
-# Counting visits (src/visit-worker.js). Two secrets, never in this file:
+# Counting visits (src/visit-worker.js) and AI tarot readings (src/tarot-worker.js). Secrets, never in this file:
 #   npx wrangler secret put LUMIERE_WEBSITE_SECRET   (the same value as the Lumiere server's .env)
 #   npx wrangler secret put VISITOR_KEY              (its own value, only here: openssl rand -hex 32)
+#   npx wrangler secret put TURNSTILE_SECRET         (tarot only: the Turnstile widget's secret key)
 
 # Cloudflare builds a preview of every branch (`wrangler preview`) and needs this block, even empty.
 # Previews get no secrets here, and visits to them are never counted.

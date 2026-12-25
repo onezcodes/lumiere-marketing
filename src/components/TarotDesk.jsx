@@ -9,6 +9,7 @@ import DeskLamp from './desk/DeskLamp';
 import DeskLumi from './desk/DeskLumi';
 import DeskRoom from './desk/DeskRoom';
 import DeskSettings from './desk/DeskSettings';
+import { askAi, HAS_AI, prepareAi } from './desk/deskAi';
 import { hasReadToday, markReadToday } from './desk/deskDaily';
 import { CARD, DECK_COUNT, LAYOUTS, SPREADS, STAGE_WIDTH } from './desk/deskLayout';
 import { dealDeck, pickRandom, readDesk, shuffled } from './desk/deskReading';
@@ -58,9 +59,7 @@ function cssPlaces(layout) {
         table: { top: px(layout.top), width: px(STAGE_WIDTH), height: px(layout.height), '--zoom': layout.zoom, '--eye': layout.eye.toFixed(3), '--lift': (16 / layout.fanScale).toFixed(3) },
     };
 }
-const PLACES = Object.fromEntries(
-    Object.entries(LAYOUTS).map(([shape, spreads]) => [shape, Object.fromEntries(Object.entries(spreads).map(([count, layout]) => [count, cssPlaces(layout)]))]),
-);
+const PLACES = Object.fromEntries(Object.entries(LAYOUTS).map(([shape, spreads]) => [shape, Object.fromEntries(Object.entries(spreads).map(([count, layout]) => [count, cssPlaces(layout)]))]));
 
 /** The squared deck, drawn as three layers of cards. It rests at full size and riffles at the fan's. */
 function deckPlace({ deck, fanCard, fanScale }, index, motion) {
@@ -87,8 +86,8 @@ const DUST = Array.from({ length: 14 }, (_, index) => {
 
 /**
  * The Tarot Desk page (/tarot-desk/): the app's reading room in the browser. A 78-card fan on the
- * table, one to seven cards (Desk settings) drawn, turned and read. The reading is the app's prepared one (`readDesk`);
- * nothing is sent anywhere. `deskDaily` can limit each visitor to one a day; it is off for now.
+ * table, one to seven cards (Desk settings) drawn, turned and read. The reading is the AI's
+ * (`deskAi`) when it is on and answers, else the app's prepared one (`readDesk`). `deskDaily` can limit each visitor to one a day; it is off for now.
  */
 export default function TarotDesk() {
     const { copy, lang } = useLanguage();
@@ -103,6 +102,7 @@ export default function TarotDesk() {
     const [turned, setTurned] = useState(null); // the drawn cards, only once they are turned
     const [waiting, setWaiting] = useState(false);
     const [canRead, setCanRead] = useState(false);
+    const [ai, setAi] = useState(null); // null: not asked; else { state: writing | done | used | failed, reading }
     const [readToday, setReadToday] = useState(false); // the prerendered page can't know
     const [status, setStatus] = useState(0);
     const [dozing, setDozing] = useState(false);
@@ -130,6 +130,8 @@ export default function TarotDesk() {
     const barRef = useRef(null);
     const readingRef = useRef(null);
     const focusNext = useRef(false);
+    const botCheckRef = useRef(null);
+    const askingRef = useRef(null); // ends the AI's reading being waited for
 
     const load = useCallback(() => {
         setFailed(false);
@@ -176,6 +178,7 @@ export default function TarotDesk() {
     useEffect(
         () => () => {
             runRef.current += 1;
+            askingRef.current?.abort();
         },
         [],
     );
@@ -406,7 +409,31 @@ export default function TarotDesk() {
         setCloseUp(slot);
     };
 
+    /** Asks once a reading; when the day's are used it isn't asked again until the page reloads. */
+    const askForAi = () => {
+        if (!HAS_AI || ai?.state === 'used') {
+            return;
+        }
+        const asking = new AbortController();
+        askingRef.current = asking;
+        setAi({ state: 'writing' });
+        askAi({ topic, lang, question, drawn: turned, places: SPREADS[count], box: botCheckRef.current, signal: asking.signal }).then((answer) => {
+            if (askingRef.current === asking) {
+                askingRef.current = null;
+                setAi(answer);
+            }
+        });
+    };
+
+    const stopWaiting = () => {
+        askingRef.current?.abort();
+        askingRef.current = null;
+        setAi(null);
+        readingRef.current?.focus({ preventScroll: true });
+    };
+
     const read = () => {
+        askForAi();
         play('shimmer');
         goTo('speaking');
         const { speak } = reducedMotion() ? REDUCED_TIMES : TIMES;
@@ -416,6 +443,9 @@ export default function TarotDesk() {
     const again = () => {
         setCloseUp(null);
         runRef.current += 1;
+        askingRef.current?.abort();
+        askingRef.current = null;
+        setAi((last) => (last?.state === 'used' ? last : null));
         setTurned(null);
         setCanRead(false);
         setReturning(null);
@@ -473,7 +503,12 @@ export default function TarotDesk() {
         }
     };
 
-    const reading = useMemo(() => (turned && data ? readDesk(topic, turned, data.texts) : null), [turned, topic, data]);
+    const prepared = useMemo(() => (turned && data ? readDesk(topic, turned, data.texts) : null), [turned, topic, data]);
+    const written = ai?.state === 'done' ? ai.reading : null;
+    // The prepared reading is in Burmese only; the AI's is in the language it was asked in.
+    const reading = written ? { ...written, patterns: [] } : prepared && { ...prepared, lang: 'my' };
+    const isWriting = ai?.state === 'writing';
+    const more = HAS_AI ? text.moreWithAi : text.more;
     const nameOf = ({ card, reversed }) => (reversed ? `${card.name} · ${text.reversed}` : card.name);
     const left = drawn.filter((index) => index === null).length;
     const gathered = !['open', 'fan'].includes(motion);
@@ -496,7 +531,7 @@ export default function TarotDesk() {
             </p>
             <DeskDownload />
             <p className="desk-note">
-                <Phrase text={text.more} />
+                <Phrase text={more} />
             </p>
         </div>
     );
@@ -711,6 +746,9 @@ export default function TarotDesk() {
                     </div>
                 )}
 
+                {/* Cloudflare's bot check; empty unless it needs a tap. */}
+                {HAS_AI && <div ref={botCheckRef} className="desk-check" />}
+
                 <div className="desk-panel">
                     {failed ? (
                         <div role="alert">
@@ -736,6 +774,9 @@ export default function TarotDesk() {
                             className="desk-form"
                             onSubmit={(event) => {
                                 event.preventDefault();
+                                if (HAS_AI) {
+                                    prepareAi().catch(() => {}); // asked again, and answered for, by askAi
+                                }
                                 start();
                             }}
                         >
@@ -752,6 +793,11 @@ export default function TarotDesk() {
                                 <span className="visually-hidden">{text.placeholder}</span>
                                 <input type="text" maxLength={120} value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={text.placeholder} autoComplete="off" />
                             </label>
+                            {HAS_AI && ai?.state !== 'used' && (
+                                <p className="desk-daily">
+                                    <Phrase text={text.aiNotice} />
+                                </p>
+                            )}
                             <p className="desk-daily">
                                 <Phrase text={text.daily} />
                             </p>
@@ -779,64 +825,107 @@ export default function TarotDesk() {
                                     {text.youAsked}: “{question.trim()}”
                                 </p>
                             )}
-                            {text.answerNote && (
-                                <p className="desk-note">
-                                    <Phrase text={text.answerNote} />
-                                </p>
+                            {/* Always here, so a screen reader hears it change. */}
+                            <div role="status">
+                                {isWriting && (
+                                    <p className="desk-writing">
+                                        <Phrase text={text.aiWriting} />
+                                    </p>
+                                )}
+                                {['used', 'failed'].includes(ai?.state) && (
+                                    <p className="desk-note">
+                                        <Phrase text={ai.state === 'used' ? text.aiUsed : text.aiFailed} />
+                                    </p>
+                                )}
+                                {written && (
+                                    <p className="desk-note">
+                                        <Phrase text={text.aiBy} />
+                                    </p>
+                                )}
+                            </div>
+                            {isWriting && (
+                                <div className="desk-actions">
+                                    <button type="button" className="btn btn-ghost" onClick={stopWaiting}>
+                                        {text.aiSkip}
+                                    </button>
+                                </div>
                             )}
-                            <h3 className="desk-headline" lang="my" aria-live="polite">
-                                <Phrase text={reading.headline} />
-                            </h3>
-                            {reading.patterns.length > 0 && (
+                            {!isWriting && (
                                 <>
-                                    <ul className="desk-chips">
-                                        {reading.patterns.map(({ key, chip }) => (
-                                            <li key={key}>{chip}</li>
-                                        ))}
-                                    </ul>
-                                    {reading.patterns.map(({ key, line }) => (
-                                        <p key={key} className="desk-line" lang="my">
-                                            <Phrase text={line} />
-                                        </p>
-                                    ))}
-                                </>
-                            )}
-                            <h4 className="desk-each">
-                                <Phrase text={text.eachCard} />
-                            </h4>
-                            <ol className="desk-cards">
-                                {turned.map((item, slot) => (
-                                    <li key={item.card.id}>
-                                        <img className={item.reversed ? 'is-reversed' : undefined} src={artUrl(item.card)} alt="" width="280" height="480" />
-                                        <div>
-                                            <span className="desk-place">{placeNames[slot]}</span>
-                                            <strong>{nameOf(item)}</strong>
-                                            {lang === 'en' && <span className="desk-keywords">{item.card.keywords.join(' · ')}</span>}
-                                            <p className="desk-line" lang="my">
-                                                <Phrase text={reading.cards[slot]} />
-                                            </p>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ol>
-                            <p className="desk-note">
-                                <Phrase text={disclaimer} />
-                            </p>
-                            {readToday ? (
-                                download
-                            ) : (
-                                <>
-                                    <div className="desk-actions">
-                                        <button type="button" className="btn btn-spring" onClick={again}>
-                                            {text.again}
-                                        </button>
-                                    </div>
-                                    <div className="desk-download">
+                                    {!written && text.answerNote && (
                                         <p className="desk-note">
-                                            <Phrase text={text.more} />
+                                            <Phrase text={text.answerNote} />
                                         </p>
-                                        <DeskDownload />
-                                    </div>
+                                    )}
+                                    <h3 className="desk-headline" lang={reading.lang} aria-live="polite">
+                                        <Phrase text={reading.headline} />
+                                    </h3>
+                                    {reading.patterns.length > 0 && (
+                                        <>
+                                            <ul className="desk-chips">
+                                                {reading.patterns.map(({ key, chip }) => (
+                                                    <li key={key}>{chip}</li>
+                                                ))}
+                                            </ul>
+                                            {reading.patterns.map(({ key, line }) => (
+                                                <p key={key} className="desk-line" lang="my">
+                                                    <Phrase text={line} />
+                                                </p>
+                                            ))}
+                                        </>
+                                    )}
+                                    <h4 className="desk-each">
+                                        <Phrase text={text.eachCard} />
+                                    </h4>
+                                    <ol className="desk-cards">
+                                        {turned.map((item, slot) => (
+                                            <li key={item.card.id}>
+                                                <img className={item.reversed ? 'is-reversed' : undefined} src={artUrl(item.card)} alt="" width="280" height="480" />
+                                                <div>
+                                                    <span className="desk-place">{placeNames[slot]}</span>
+                                                    <strong>{nameOf(item)}</strong>
+                                                    {lang === 'en' && <span className="desk-keywords">{item.card.keywords.join(' · ')}</span>}
+                                                    <p className="desk-line" lang={reading.lang}>
+                                                        <Phrase text={reading.cards[slot]} />
+                                                    </p>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ol>
+                                    {written &&
+                                        ['overall', 'advice'].map(
+                                            (part) =>
+                                                reading[part] && (
+                                                    <div key={part}>
+                                                        <h4 className="desk-each">
+                                                            <Phrase text={text[part]} />
+                                                        </h4>
+                                                        <p className="desk-line" lang={reading.lang}>
+                                                            <Phrase text={reading[part]} />
+                                                        </p>
+                                                    </div>
+                                                ),
+                                        )}
+                                    <p className="desk-note">
+                                        <Phrase text={disclaimer} />
+                                    </p>
+                                    {readToday ? (
+                                        download
+                                    ) : (
+                                        <>
+                                            <div className="desk-actions">
+                                                <button type="button" className="btn btn-spring" onClick={again}>
+                                                    {text.again}
+                                                </button>
+                                            </div>
+                                            <div className="desk-download">
+                                                <p className="desk-note">
+                                                    <Phrase text={more} />
+                                                </p>
+                                                <DeskDownload />
+                                            </div>
+                                        </>
+                                    )}
                                 </>
                             )}
                         </div>
