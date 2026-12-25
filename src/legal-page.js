@@ -1,3 +1,5 @@
+import { visitScript } from './visits.js';
+
 function escapeAttr(value) {
     return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -66,6 +68,7 @@ export function legalPage({ en, my, email, robots, siteUrl, kind }) {
         ${article(my, 'my')}
         <footer><a href="/">English</a> · <a href="/my/">မြန်မာ</a></footer>
     </main>
+    ${visitScript('other')}
 </body>
 </html>
 `;

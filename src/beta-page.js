@@ -1,3 +1,5 @@
+import { visitScript } from './visits.js';
+
 function escapeAttr(value) {
     return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -49,6 +51,7 @@ export function betaPage({ en, my, email, siteUrl, testFlightUrl }) {
         email,
         siteUrl,
         path: '/beta/',
+        visitPage: 'ios_beta',
         copyKey: 'beta',
         imageAlt: 'Lumière, Myanmar astrology on iPhone',
         // Anything that isn't an iPhone or iPad (iPadOS reports itself as a Mac with touch).
@@ -85,6 +88,7 @@ export function androidBetaPage({ en, my, email, siteUrl, apkUrl, apkVersion, ap
         email,
         siteUrl,
         path: '/android-beta/',
+        visitPage: 'android_beta',
         copyKey: 'androidBeta',
         imageAlt: 'Lumière, Myanmar astrology app',
         notTarget: '!/Android/i.test(navigator.userAgent)',
@@ -93,7 +97,7 @@ export function androidBetaPage({ en, my, email, siteUrl, apkUrl, apkVersion, ap
 }
 
 /** The document both beta pages share: header with the language switch, both languages, footer. */
-function shell({ en, my, email, siteUrl, path, copyKey, imageAlt, notTarget, section }) {
+function shell({ en, my, email, siteUrl, path, visitPage, copyKey, imageAlt, notTarget, section }) {
     const safeEmail = escapeAttr(email);
     const htmlText = (value) => escapeAttr(value).replaceAll(safeEmail, `<a href="mailto:${safeEmail}">${safeEmail}</a>`);
     const title = `${escapeAttr(en[copyKey].title)} · Lumière`;
@@ -211,11 +215,13 @@ function shell({ en, my, email, siteUrl, path, copyKey, imageAlt, notTarget, sec
                     var lang = b.getAttribute('data-set');
                     try { localStorage.setItem('lumiere-landing-lang', lang); } catch (e) {}
                     show(lang);
+                    window.lumiereVisit();
                 });
             });
             show(document.documentElement.lang === 'en' ? 'en' : 'my');
         })();
     </script>
+    ${visitScript(visitPage)}
 </body>
 </html>
 `;

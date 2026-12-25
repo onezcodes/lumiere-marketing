@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import en from './content/en';
 import my from './content/my';
 import { applyDocumentSeo } from './seo';
+import { reportVisit } from './visits';
 
 export const LANGUAGES = { en, my };
 const STORAGE_KEY = 'lumiere-landing-lang';
@@ -62,6 +63,9 @@ export function LanguageProvider({ initialLang, page = '', children }) {
             // Not remembering the choice is fine.
         }
     }, [lang, page]);
+
+    // Leaving the language before it settles cancels it, so an arrival moved to Burmese counts once.
+    useEffect(() => reportVisit(page === 'tarot-desk/' ? 'tarot_desk' : 'home', lang), [lang, page]);
 
     return <LanguageContext.Provider value={{ lang, setLang, page, copy: LANGUAGES[lang] }}>{children}</LanguageContext.Provider>;
 }

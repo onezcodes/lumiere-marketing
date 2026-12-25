@@ -2,7 +2,7 @@
 
 The brand site for the Lumière iPhone app: highlights, every feature, plans, an app guide with screenshots, a section for readers, and an FAQ — in English and Burmese.
 
-A standalone React 18 + Vite app. Plain CSS, no UI library, no backend; `npm run build` gives static files for any host (Vercel, Netlify, Cloudflare Pages).
+A standalone React 18 + Vite app. Plain CSS, no UI library; a small Cloudflare Worker (`src/index.js`) for the launch list and visit counts. `npm run build` gives static files for any host (Vercel, Netlify, Cloudflare Pages).
 
 ```bash
 npm install
@@ -30,6 +30,10 @@ Both copy files have the same shape: add a feature or guide step to both. Until 
 - **What were you born under?** (`src/components/SignFinder.jsx`): birthday → sign (the app's seeded ranges) and Mahabote birth day with animal, direction, friend and enemy day (the app's `MahaboteMatch` table). Computed in the browser.
 
 Both are code-split and mount only near the viewport (`LazySection`), so they cost nothing for people who don't scroll to them.
+
+## Visits
+
+Each page reports itself once (`src/visits.js`) to the Worker's `/api/visit` (`src/visit-worker.js`), which skips bots and passes a signed count to the Lumiere server. The numbers are in its admin: Insights › Website. No cookies, and no address is kept. What is counted and kept is in the `lumiere` repo, `docs/product/website-visits.md`. It needs two Worker secrets (`wrangler.toml`); without them, on the dev server and on preview addresses nothing is counted. A new page needs its name in both files and in the server's `WebsiteVisitRecorder`.
 
 ## Speed
 

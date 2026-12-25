@@ -1,4 +1,5 @@
 import { acceptNotify } from './launch.js';
+import { visit } from './visit-worker.js';
 
 function json(body, status) {
     return new Response(JSON.stringify(body), {
@@ -27,8 +28,10 @@ async function notify(request, env) {
 }
 
 export default {
-    async fetch(request, env) {
-        if (new URL(request.url).pathname === '/api/notify') return notify(request, env);
+    async fetch(request, env, ctx) {
+        const { pathname } = new URL(request.url);
+        if (pathname === '/api/notify') return notify(request, env);
+        if (pathname === '/api/visit') return visit(request, env, ctx);
         return env.ASSETS.fetch(request);
     },
 };

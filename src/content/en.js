@@ -96,6 +96,7 @@ export default {
             title: 'Privacy',
             paragraphs: [
                 'This website does not ask you to make an account, and it does not use advertising or analytics cookies.',
+                'We count how many people visit each day, which page they open and in which language. To count someone once, we turn their IP address and browser type into a code that changes every day. The count keeps the code, not the address, and deletes it after two days; only daily totals stay.',
                 'If you ask to be told when Lumière opens, we keep the phone number or email you enter and whether you were reading in English or Burmese. We use it only to send that notice.',
                 'Lumière (OneZ Codes) keeps the list. To be removed, or to ask what we have for you, email lumiere@onezcodes.com. If the list cannot be saved from the page, your email app opens a message to that same address for you to send.',
                 'The card draw and the birthday lookup run in your browser. What you type there is not sent to us.',
