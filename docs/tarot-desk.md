@@ -13,7 +13,7 @@ Not confirmed yet. Change them here first if any is wrong.
 | Where it goes | Its own page, `/tarot-desk/` and `/my/tarot-desk/`, not part of the main page. The menu and hero link to it. | Decided 24 December 2026. Not `/tarot/`: files there are cached for a week |
 | Spread | 1, 3, 5 or 7 cards, chosen in Desk settings; three (Past, Present, Future) by default. The places are the app's, in `deskLayout.js`. The code samples below show the three-card version. | Changed 24 December 2026 |
 | Look | Square table, Night velvet, Lumiere card back, night room. Visitors change the shape (Oval, Square), table (Night velvet, Green felt) and room light in a Desk settings popup, kept in their browser. The app's Plus looks are left out. | Decided 24 December 2026. The page's numbers are in `deskLayout.js` and `deskStyle.js` |
-| Reading | The app's prepared (written) reading, worked out in the browser | Free, and always there. Changed 26 December 2026: the AI's reading replaces it when `turnstileSiteKey` is set (`desk/deskAi.js`), and then the page says so before the draw |
+| Reading | The app's prepared (written) reading, worked out in the browser | Free, and always there. Changed 26 December 2026: the AI's reading replaces it when `turnstileSiteKey` is set (`desk/deskAi.js`) |
 | Limits | None for now. One free reading a day per browser is built but off (`HAS_DAILY_LIMIT` in `deskDaily.js`). No sign-in or credits. | Changed 24 December 2026. The site's own rule: not linked to the app's Tarot Desk settings |
 | Sound | On, with a button in the header that turns it off (kept in the browser). Browsers allow no sound before the first tap, so the opening is silent and every sound answers something the visitor did | Decided 24 December 2026: it should feel like the app |
 
@@ -34,7 +34,7 @@ Rules to keep from the app:
 - Shuffle leaves cards already on the table where they are.
 - About one card in four is reversed. It shows upside down and uses its reversed meaning.
 - Nothing about a card shows before the turn, including in `aria-label`s and preloaded image names.
-- With the AI off, the question stays in the browser and is only repeated above the reading. With it on, the question is sent to write the reading, and a line under the question says so.
+- With the AI off, the question stays in the browser and is only repeated above the reading. With it on, the question is sent to write the reading.
 
 ## Files
 
