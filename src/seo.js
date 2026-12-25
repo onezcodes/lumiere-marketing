@@ -131,10 +131,35 @@ function upsertMeta(attr, key, content) {
     el.setAttribute('content', content);
 }
 
-/** Keep the live `<head>` in step when someone switches language without a full reload. */
-export function applyDocumentSeo(copy) {
+/** Title, descriptions, address and structured data of a page: the home page, or the Tarot Desk under it. */
+export function pageSeo(copy, page = '') {
     const { meta, seo } = copy;
-    const url = pageUrl(meta.path);
+    const url = pageUrl(meta.path + page);
+    if (page !== 'tarot-desk/') {
+        return { ...seo, url, data: structuredData(copy) };
+    }
+    const { title, description } = copy.tarot.seo;
+    const data = {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        inLanguage: meta.lang,
+        isPartOf: { '@id': `${siteUrl}/#website` },
+        about: { '@id': `${siteUrl}/#app` },
+        publisher: { '@id': `${siteUrl}/#organization` },
+    };
+
+    return { title, description, shareDescription: description, imageAlt: seo.imageAlt, url, data };
+}
+
+/** Keep the live `<head>` in step when someone switches language without a full reload. */
+export function applyDocumentSeo(copy, page) {
+    const { meta } = copy;
+    const seo = pageSeo(copy, page);
+    const { url } = seo;
     const image = shareImage(meta.lang);
 
     document.documentElement.lang = meta.lang;
@@ -157,7 +182,7 @@ export function applyDocumentSeo(copy) {
     const canonical = document.head.querySelector('link[rel="canonical"]');
     if (canonical) canonical.setAttribute('href', url);
 
-    const payload = JSON.stringify(structuredData(copy)).replace(/</g, '\\u003c');
+    const payload = JSON.stringify(seo.data).replace(/</g, '\\u003c');
     let script = document.head.querySelector('script[type="application/ld+json"]');
     if (!script) {
         script = document.createElement('script');

@@ -2,7 +2,7 @@
 
 The brand site for the Lumière iPhone app: highlights, every feature, plans, an app guide with screenshots, a section for readers, and an FAQ — in English and Burmese.
 
-A standalone React 18 + Vite app. Plain CSS, no UI library, no backend; `npm run build` gives static files for any host (Vercel, Netlify, Cloudflare Pages).
+A standalone React 18 + Vite app. Plain CSS, no UI library; a small Cloudflare Worker (`src/index.js`) for the launch list and visit counts. `npm run build` gives static files for any host (Vercel, Netlify, Cloudflare Pages).
 
 ```bash
 npm install
@@ -26,10 +26,14 @@ Both copy files have the same shape: add a feature or guide step to both. Until 
 
 ## Live demos
 
-- **Ask the cards** (`src/components/Tarot.jsx`): the app's yes-or-no tarot. `public/tarot/deck.json` is the app's 78-card deck (`ios/Lumiere/Services/SampleTarot.swift`: name, verdict, keywords, Burmese answer), and `public/tarot/*.webp` is its public-domain Rider–Waite–Smith art at 280px. The deck loads when the section scrolls near; a card's art only when it is hovered or chosen. Nothing is sent anywhere.
+- **Tarot Desk**, a page of its own at `/tarot-desk/` and `/my/tarot-desk/` (`tarot-desk/index.html`, `src/desk.jsx`, `src/components/TarotDesk.jsx`; the room, table, geometry and reading in `src/components/desk/`). The menu and hero link to it. It copies the app's desk: wall lamps that switch, Lumi, and a Desk settings popup (`desk/DeskSettings.jsx`) for the number of cards (1, 3, 5 or 7), shape, table and room light, kept in `localStorage`. It offers only what is free in the app. The sounds (`public/sounds/`, played by `desk/deskSound.js`) are the app's own; they load on the first tap, and a button in the header turns them off. The default (`DEFAULT_STYLE` in `desk/deskStyle.js`) is the square desk in Night velvet, at night. The cards (three by default) are drawn from a 78-card fan, turned and read. The spec is `docs/tarot-desk.md`. `public/tarot/deck.json` is the app's deck (names, verdicts, keywords), `public/tarot/desk.json` its Burmese meanings, and `public/tarot/*.webp` its public-domain Rider–Waite–Smith art at 280px. To refresh the meanings, run `php scripts/export-desk-texts.php ../lumiere > public/tarot/desk.json` and raise `DESK_TEXTS_VERSION` in `TarotDesk.jsx`. The home page loads none of it; a card's art only once every place is filled. Nothing is sent anywhere. Readings are unlimited for now; `HAS_DAILY_LIMIT` in `desk/deskDaily.js` brings back one a day per browser. The iPhone and Android buttons follow the reading: the stores once their links are set in `site.js`, `/beta/` and `/android-beta/` until then.
 - **What were you born under?** (`src/components/SignFinder.jsx`): birthday → sign (the app's seeded ranges) and Mahabote birth day with animal, direction, friend and enemy day (the app's `MahaboteMatch` table). Computed in the browser.
 
 Both are code-split and mount only near the viewport (`LazySection`), so they cost nothing for people who don't scroll to them.
+
+## Visits
+
+Each page reports itself once (`src/visits.js`) to the Worker's `/api/visit` (`src/visit-worker.js`), which skips bots and passes a signed count to the Lumiere server. The numbers are in its admin: Insights › Website. No cookies, and no address is kept. What is counted and kept is in the `lumiere` repo, `docs/product/website-visits.md`. It needs two Worker secrets (`wrangler.toml`); without them, on the dev server and on preview addresses nothing is counted. A new page needs its name in both files and in the server's `WebsiteVisitRecorder`.
 
 ## Speed
 

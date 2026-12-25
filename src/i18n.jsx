@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import en from './content/en';
 import my from './content/my';
 import { applyDocumentSeo } from './seo';
+import { reportVisit } from './visits';
 
 export const LANGUAGES = { en, my };
 const STORAGE_KEY = 'lumiere-landing-lang';
@@ -25,8 +26,9 @@ function storedLanguage() {
 /**
  * Each language has its own prerendered URL (`/` and `/my/`), so search engines index both.
  * The page starts in its URL's language; the toggle switches in place and updates the URL.
+ * `page` is a page under both: 'tarot-desk/' for /tarot-desk/ and /my/tarot-desk/.
  */
-export function LanguageProvider({ initialLang, children }) {
+export function LanguageProvider({ initialLang, page = '', children }) {
     const [lang, setLang] = useState(() => initialLang ?? languageForPath(window.location.pathname));
 
     // Someone who chose Burmese before (or whose phone is set to it) and lands on the English
@@ -43,9 +45,9 @@ export function LanguageProvider({ initialLang, children }) {
 
     useEffect(() => {
         const { meta } = LANGUAGES[lang];
-        applyDocumentSeo(LANGUAGES[lang]);
-        if (window.location.pathname !== meta.path) {
-            window.history.replaceState(null, '', meta.path + window.location.search + window.location.hash);
+        applyDocumentSeo(LANGUAGES[lang], page);
+        if (window.location.pathname !== meta.path + page) {
+            window.history.replaceState(null, '', meta.path + page + window.location.search + window.location.hash);
         }
         // The Myanmar font is large: fetch it only for people who read the page in Burmese.
         if (lang === 'my' && !document.getElementById('font-myanmar')) {
@@ -60,9 +62,12 @@ export function LanguageProvider({ initialLang, children }) {
         } catch {
             // Not remembering the choice is fine.
         }
-    }, [lang]);
+    }, [lang, page]);
 
-    return <LanguageContext.Provider value={{ lang, setLang, copy: LANGUAGES[lang] }}>{children}</LanguageContext.Provider>;
+    // Leaving the language before it settles cancels it, so an arrival moved to Burmese counts once.
+    useEffect(() => reportVisit(page === 'tarot-desk/' ? 'tarot_desk' : 'home', lang), [lang, page]);
+
+    return <LanguageContext.Provider value={{ lang, setLang, page, copy: LANGUAGES[lang] }}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {

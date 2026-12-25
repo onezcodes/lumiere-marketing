@@ -2,6 +2,9 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  # No other site may show these pages in a frame (clickjacking).
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
   # Browsers that have seen the site once only use https afterwards (the http → https redirect
   # itself is Cloudflare's "Always Use HTTPS" setting).
   Strict-Transport-Security: max-age=31536000
@@ -28,6 +31,10 @@
 /wallpapers/*
   Cache-Control: public, max-age=604800
 /tarot/*
+  Cache-Control: public, max-age=604800
+/sounds/*
+  Cache-Control: public, max-age=604800
+/lumi/*
   Cache-Control: public, max-age=604800
 /brand/*
   Cache-Control: public, max-age=604800
