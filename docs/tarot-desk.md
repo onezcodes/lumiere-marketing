@@ -318,7 +318,7 @@ Show, in order:
 3. Pattern chips, then their lines. There may be none.
 4. For each card: its place, name ("The Star · reversed"), small picture and meaning.
 5. The entertainment disclaimer.
-6. The download buttons and the "In the app" line. **Draw again** shows only once a new day has started.
+6. The download buttons. **Draw again** shows only once a new day has started.
 
 Shuffle with `crypto.getRandomValues`, not `Math.random`. Settle the order and which cards are reversed when Draw is pressed.
 
@@ -383,7 +383,6 @@ Add to `tarot` in both content files. Lines marked † are the app's own; the ot
 | `again` | Draw again † | ထပ်ဆွဲမယ် |
 | `sound` | Sound | အသံ |
 | `lamps` | Left wall lamp, Right wall lamp † | ဘယ်ဘက် နံရံမီးအိမ်၊ ညာဘက် နံရံမီးအိမ် |
-| `more` | In the app: draw up to 7 cards, ask your own question and get an AI reading, and style your own desk. | အက်ပ်ထဲမှာ — ကတ် ၇ ချပ်အထိ ဆွဲနိုင်၊ ကိုယ့်မေးခွန်းအတွက် AI ဟောချက် ရနိုင်ပြီး ကိုယ့် Desk ကို ကိုယ့်စတိုင် ပြင်နိုင်ပါတယ်။ |
 
 - Topic names are in `desk.json` (`topics`). `placeholder`, `loading`, `failed`, `retry`, `answerNote` and `youAsked` stay.
 - Disclaimer: reuse the text of the "For entertainment" item in `trust.items`, already in both languages.

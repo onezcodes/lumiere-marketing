@@ -508,7 +508,6 @@ export default function TarotDesk() {
     // The prepared reading is in Burmese only; the AI's is in the language it was asked in.
     const reading = written ? { ...written, patterns: [] } : prepared && { ...prepared, lang: 'my' };
     const isWriting = ai?.state === 'writing';
-    const more = HAS_AI ? text.moreWithAi : text.more;
     const nameOf = ({ card, reversed }) => (reversed ? `${card.name} · ${text.reversed}` : card.name);
     const left = drawn.filter((index) => index === null).length;
     const gathered = !['open', 'fan'].includes(motion);
@@ -530,9 +529,6 @@ export default function TarotDesk() {
                 <Phrase text={text.usedBody} />
             </p>
             <DeskDownload />
-            <p className="desk-note">
-                <Phrase text={more} />
-            </p>
         </div>
     );
 
@@ -827,9 +823,9 @@ export default function TarotDesk() {
                                         <Phrase text={text.aiWriting} />
                                     </p>
                                 )}
-                                {['used', 'failed'].includes(ai?.state) && (
+                                {ai?.state === 'failed' && (
                                     <p className="desk-note">
-                                        <Phrase text={ai.state === 'used' ? text.aiUsed : text.aiFailed} />
+                                        <Phrase text={text.aiFailed} />
                                     </p>
                                 )}
                                 {written && (
@@ -915,9 +911,6 @@ export default function TarotDesk() {
                                                 </button>
                                             </div>
                                             <div className="desk-download">
-                                                <p className="desk-note">
-                                                    <Phrase text={more} />
-                                                </p>
                                                 <DeskDownload />
                                             </div>
                                         </>
