@@ -149,7 +149,6 @@ export default {
         youAsked: 'You asked',
         more: 'In the app: get an AI reading that answers your question, keep your readings, and choose from more desk styles.',
         moreWithAi: 'In the app: get more AI readings, keep them to read again, and choose from more desk styles.',
-        aiNotice: 'An AI writes your reading. Your topic, cards and question are sent to it and not saved by us, so leave out names and private details.',
         aiWriting: 'Writing your reading… this can take up to 30 seconds.',
         aiSkip: 'Show the short reading now',
         aiBy: 'Written by AI for your cards',

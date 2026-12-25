@@ -793,11 +793,6 @@ export default function TarotDesk() {
                                 <span className="visually-hidden">{text.placeholder}</span>
                                 <input type="text" maxLength={120} value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={text.placeholder} autoComplete="off" />
                             </label>
-                            {HAS_AI && ai?.state !== 'used' && (
-                                <p className="desk-daily">
-                                    <Phrase text={text.aiNotice} />
-                                </p>
-                            )}
                             <p className="desk-daily">
                                 <Phrase text={text.daily} />
                             </p>
@@ -874,6 +869,21 @@ export default function TarotDesk() {
                                             ))}
                                         </>
                                     )}
+                                    {/* The answer first, then the cards behind it. */}
+                                    {written &&
+                                        ['overall', 'advice'].map(
+                                            (part) =>
+                                                reading[part] && (
+                                                    <div key={part}>
+                                                        <h4 className="desk-each">
+                                                            <Phrase text={text[part]} />
+                                                        </h4>
+                                                        <p className="desk-line" lang={reading.lang}>
+                                                            <Phrase text={reading[part]} />
+                                                        </p>
+                                                    </div>
+                                                ),
+                                        )}
                                     <h4 className="desk-each">
                                         <Phrase text={text.eachCard} />
                                     </h4>
@@ -892,20 +902,6 @@ export default function TarotDesk() {
                                             </li>
                                         ))}
                                     </ol>
-                                    {written &&
-                                        ['overall', 'advice'].map(
-                                            (part) =>
-                                                reading[part] && (
-                                                    <div key={part}>
-                                                        <h4 className="desk-each">
-                                                            <Phrase text={text[part]} />
-                                                        </h4>
-                                                        <p className="desk-line" lang={reading.lang}>
-                                                            <Phrase text={reading[part]} />
-                                                        </p>
-                                                    </div>
-                                                ),
-                                        )}
                                     <p className="desk-note">
                                         <Phrase text={disclaimer} />
                                     </p>
