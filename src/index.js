@@ -1,4 +1,5 @@
 import { acceptNotify } from './launch.js';
+import { tarotReading } from './tarot-worker.js';
 import { visit } from './visit-worker.js';
 
 function json(body, status) {
@@ -31,6 +32,7 @@ export default {
     async fetch(request, env, ctx) {
         const { pathname } = new URL(request.url);
         if (pathname === '/api/notify') return notify(request, env);
+        if (pathname === '/api/tarot/reading') return tarotReading(request, env);
         if (pathname === '/api/visit') return visit(request, env, ctx);
         return env.ASSETS.fetch(request);
     },

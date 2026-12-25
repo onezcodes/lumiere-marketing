@@ -734,6 +734,24 @@
     font-style: italic;
     overflow-wrap: anywhere;
 }
+.desk-check {
+    display: grid;
+    place-items: center;
+}
+.desk-writing {
+    padding: 22px 0 6px;
+    color: var(--gold-bright);
+    text-align: center;
+    animation: desk-writing 2s ease-in-out infinite;
+}
+[role='status']:has(.desk-writing) + .desk-actions {
+    justify-content: center;
+}
+@keyframes desk-writing {
+    50% {
+        opacity: 0.55;
+    }
+}
 .desk-headline {
     font-size: 21px;
     font-weight: 700;
