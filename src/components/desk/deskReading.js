@@ -1,4 +1,4 @@
-// The app's prepared summary (TarotDraws::summary), for a spread of three or more.
+// The app's prepared summary (TarotDraws::summary). A lone card has no patterns.
 const TONES = { yes: 'bright', maybe: 'mixed', no: 'hard' };
 
 const suitOf = (card) => card.image.split('-')[0]; // major, wands, cups, swords, pentacles
@@ -24,13 +24,14 @@ export function readDesk(topic, drawn, texts) {
     const counts = Object.keys(texts.suits).map((suit) => [suit, minors.filter(({ card }) => suitOf(card) === suit).length]);
     const most = Math.max(...counts.map(([, count]) => count));
     const leading = counts.filter(([, count]) => count === most);
-    if (most >= 2 && leading.length === 1) {
+    const isSpread = drawn.length >= 3;
+    if (isSpread && most >= 2 && leading.length === 1) {
         const [suit] = leading[0];
         patterns.push({ key: suit, chip: `${suit[0].toUpperCase()}${suit.slice(1)} · ${most}`, line: texts.suits[suit][topic] });
     }
-    if (majors * 2 >= drawn.length) add('majors');
-    if (reversed === 0) add('all_upright');
-    if (reversed * 2 >= drawn.length) add('reversed');
+    if (isSpread && majors * 2 >= drawn.length) add('majors');
+    if (isSpread && reversed === 0) add('all_upright');
+    if (isSpread && reversed * 2 >= drawn.length) add('reversed');
     if (courts >= 2) add('courts');
     if (aces >= 2) add('aces');
 

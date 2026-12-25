@@ -1,3 +1,5 @@
+import { SPREADS } from './deskLayout';
+
 // The desk's looks, ported from the app's TableTheme and RoomLight (iOS). Only what is free in the app: its
 // Plus shapes, tables and card backs are left out.
 export const SHAPES = [
@@ -38,8 +40,13 @@ export const ROOMS = [
     { id: 'night', title: 'Night' },
 ];
 
-export const DEFAULT_STYLE = { shape: 'square', look: 'velvet', room: 'night' };
-const CHOICES = { shape: SHAPES, look: LOOKS, room: ROOMS };
+export const COUNTS = Object.keys(SPREADS).map(Number);
+
+/** One digit, in Burmese numerals on the Burmese page. */
+export const numeral = (digit, lang) => (lang === 'my' ? String.fromCharCode(0x1040 + digit) : String(digit));
+
+export const DEFAULT_STYLE = { cards: 3, shape: 'square', look: 'velvet', room: 'night' };
+const CHOICES = { cards: COUNTS, shape: SHAPES, look: LOOKS, room: ROOMS };
 const STORAGE_KEY = 'lumiere-tarot-style';
 
 export const lookOf = (id) => LOOKS.find((look) => look.id === id);
@@ -52,7 +59,7 @@ export function savedStyle() {
     } catch {
         // Blocked storage or a broken value: the default desk.
     }
-    return Object.fromEntries(Object.entries(DEFAULT_STYLE).map(([key, fallback]) => [key, CHOICES[key].some(({ id }) => id === saved[key]) ? saved[key] : fallback]));
+    return Object.fromEntries(Object.entries(DEFAULT_STYLE).map(([key, fallback]) => [key, CHOICES[key].some((choice) => (choice.id ?? choice) === saved[key]) ? saved[key] : fallback]));
 }
 
 export function saveStyle(style) {

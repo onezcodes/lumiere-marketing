@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../i18n';
 import Phrase from '../Phrase';
 import DeskCloth from './DeskCloth';
-import { LOOKS, ROOMS, SHAPES, lookOf, styleVars } from './deskStyle';
+import { COUNTS, LOOKS, ROOMS, SHAPES, lookOf, numeral, styleVars } from './deskStyle';
 
 // The app's preview sizes (`TarotDeskPreview`): the oval lies wide, as seen across the room.
 const PREVIEWS = {
@@ -29,13 +29,19 @@ function Choices({ name, title, options, value, onChange, children }) {
     );
 }
 
-/** Desk settings, as in the app: the desk's shape, look and room light. Kept in this browser. */
+/** Desk settings, as in the app: the number of cards, the desk's shape, look and room light. Kept in this browser. */
 export default function DeskSettings({ style, onSave, onClose }) {
-    const text = useLanguage().copy.tarot.settings;
+    const { copy, lang } = useLanguage();
+    const text = copy.tarot.settings;
     const [draft, setDraft] = useState(style);
     const dialogRef = useRef(null);
     const look = lookOf(draft.look);
     const preview = PREVIEWS[draft.shape];
+    // The cards in a slight fan, smaller when there are more of them.
+    const gap = draft.cards > 3 ? 4 : preview.gap;
+    const cardWidth = Math.min(preview.card, (preview.width * 0.84 - gap * (draft.cards - 1)) / draft.cards);
+    const middle = (draft.cards - 1) / 2;
+    const fanned = Array.from({ length: draft.cards }, (_, index) => (middle ? (index - middle) / middle : 0));
     const pick = (key) => (value) => setDraft((current) => ({ ...current, [key]: value }));
 
     useEffect(() => {
@@ -80,13 +86,14 @@ export default function DeskSettings({ style, onSave, onClose }) {
                     <div className="desk-preview" aria-hidden="true">
                         <div style={{ width: preview.width, height: preview.height }}>
                             <DeskCloth id="preview" shape={draft.shape} look={look} width={preview.width} height={preview.height} />
-                            <div className="desk-preview-cards" style={{ gap: preview.gap }}>
-                                {[-1, 0, 1].map((at) => (
-                                    <span key={at} style={{ width: preview.card, transform: `translateY(${at === 0 ? -6 : 0}px) rotate(${at * 8}deg)` }} />
+                            <div className="desk-preview-cards" style={{ gap }}>
+                                {fanned.map((at) => (
+                                    <span key={at} style={{ width: cardWidth, transform: `translateY(${-6 * (1 - at * at)}px) rotate(${at * 8}deg)` }} />
                                 ))}
                             </div>
                         </div>
                     </div>
+                    <Choices name="cards" title={text.cards} options={COUNTS.map((count) => ({ id: count, title: numeral(count, lang) }))} value={draft.cards} onChange={pick('cards')} />
                     <Choices name="shape" title={text.shape} options={SHAPES} value={draft.shape} onChange={pick('shape')} />
                     <Choices name="look" title={text.look} options={LOOKS} value={draft.look} onChange={pick('look')}>
                         {(option) => <i className="desk-swatch" style={{ background: `radial-gradient(${option.clothLight}, ${option.clothDeep})`, borderColor: option.rim }} />}

@@ -8,24 +8,64 @@ const TILT = 25;
 const RAD = Math.PI / 180;
 const SIN = Math.sin(TILT * RAD);
 const COS = Math.cos(TILT * RAD);
+// How many cards can be drawn, and each place's name (`tarot.places` in the copy) in draw order: the
+// app's spreads (`TarotDraws::SPREADS`), without its second three-card one.
+export const SPREADS = {
+    1: ['answer'],
+    3: ['past', 'present', 'future'],
+    5: ['present', 'challenge', 'past', 'future', 'outcome'],
+    7: ['past', 'present', 'near_future', 'you', 'others', 'obstacle', 'outcome'],
+};
 // Where the table's far edge shows on the stage. The logo, Lumi and the lamps hang from this line (desk.css).
 const FAR_EDGE = 156.6;
 
 /**
  * Each desk: its cloth's height, how much larger it is drawn once it leans, where the squared deck
- * rests, the fan's arc (its pivot lies beyond the far edge), a fanned card's size, the line the three
- * cards lie on, and their size against a full card.
+ * rests, the fan's arc (its pivot lies beyond the far edge), and a fanned card's size. `spreads` has, for
+ * each number of cards, their places in draw order as fractions of the cloth, their size against a full
+ * card, and how far from the light they circle (the app's `TableShape.spread` and `ringRadius`).
  */
 const SHAPES = {
-    oval: { height: 500, center: 290, ring: 100, zoom: 1.16, deckY: 130, fan: { y: -56.5, radius: 160, spread: 35.5 }, fanCard: { width: 30, height: 52 }, slotY: 250, slotScale: 1, foot: 6 },
-    square: { height: 360, center: 216, ring: 86, zoom: 1.03, deckY: 90, fan: { y: -348.12, radius: 410, spread: 20 }, fanCard: { width: 30, height: 52 }, slotY: 201.6, slotScale: 1, foot: 10 },
+    oval: {
+        height: 500,
+        center: 290,
+        zoom: 1.16,
+        deckY: 130,
+        fan: { y: -56.5, radius: 160, spread: 35.5 },
+        fanCard: { width: 30, height: 52 },
+        foot: 6,
+        spreads: {
+            1: { at: [[0.5, 0.48]], scale: 1, ring: 0 },
+            3: { at: [[0.25, 0.5], [0.5, 0.5], [0.75, 0.5]], scale: 1, ring: 100 },
+            // As the five on a playing card, the present in the middle.
+            5: { at: [[0.5, 0.578], [0.27, 0.714], [0.27, 0.442], [0.73, 0.442], [0.73, 0.714]], scale: 1, ring: 124 },
+            // As the seven on a playing card, the outcome high in the middle.
+            7: { at: [[0.3, 0.4004], [0.3, 0.6013], [0.3, 0.8022], [0.7, 0.4004], [0.7, 0.6013], [0.7, 0.8022], [0.5, 0.5009]], scale: 0.72, ring: 124 },
+        },
+    },
+    square: {
+        height: 360,
+        center: 216,
+        zoom: 1.03,
+        deckY: 90,
+        fan: { y: -348.12, radius: 410, spread: 20 },
+        fanCard: { width: 30, height: 52 },
+        foot: 10,
+        spreads: {
+            1: { at: [[0.5, 0.55]], scale: 1, ring: 0 },
+            3: { at: [[0.25, 0.56], [0.5, 0.56], [0.75, 0.56]], scale: 1, ring: 86 },
+            5: { at: [[0.5, 0.6435], [0.27, 0.8147], [0.27, 0.4723], [0.73, 0.4723], [0.73, 0.8147]], scale: 0.9, ring: 92 },
+            // Four across the top, three under them.
+            7: { at: [[0.185, 0.4723], [0.395, 0.4723], [0.605, 0.4723], [0.815, 0.4723], [0.29, 0.8147], [0.5, 0.8147], [0.71, 0.8147]], scale: 0.9, ring: 92 },
+        },
+    },
 };
 
-function build({ height, center, ring, zoom, deckY, fan, fanCard, slotY, slotScale, foot }) {
+function build({ height, center, zoom, deckY, fan, fanCard, foot }, { at, scale: slotScale, ring }) {
     const middle = STAGE_WIDTH / 2;
     const eye = Math.max(STAGE_WIDTH, height) / 1.2; // the CSS perspective, in design points
     const slot = { width: CARD.width * slotScale, height: CARD.height * slotScale };
-    const slots = [90, 180, 270].map((x) => ({ x, y: slotY })); // past, present, future
+    const slots = at.map(([x, y]) => ({ x: x * STAGE_WIDTH, y: y * height }));
 
     /** Degrees from straight below the pivot: negative left, positive right. */
     const fanAngle = (index) => -fan.spread + (2 * fan.spread * index) / (DECK_COUNT - 1);
@@ -119,7 +159,10 @@ function build({ height, center, ring, zoom, deckY, fan, fanCard, slotY, slotSca
     };
 }
 
-export const LAYOUTS = Object.fromEntries(Object.entries(SHAPES).map(([shape, sizes]) => [shape, build(sizes)]));
+/** `LAYOUTS[shape][number of cards]` */
+export const LAYOUTS = Object.fromEntries(
+    Object.entries(SHAPES).map(([shape, sizes]) => [shape, Object.fromEntries(Object.entries(sizes.spreads).map(([count, spread]) => [count, build(sizes, spread)]))]),
+);
 
 /** The desk's outline in a `width` × `height` box, drawn `inset` in (the app's `TableOutline`). */
 export function outline(shape, width, height, inset = 0) {

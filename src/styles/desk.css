@@ -302,6 +302,7 @@
 .desk-slot-name {
     color: var(--desk-muted);
     font-size: max(10px, calc(var(--u) * 10));
+    text-align: center;
 }
 .desk-dust {
     position: absolute;
@@ -434,7 +435,7 @@
 .desk[data-stage='speaking'] .desk-table .desk-card.is-laid {
     transition: none;
 }
-/* The rest of the deck leaves the table to the three cards. */
+/* The rest of the deck leaves the table to the drawn cards. */
 .desk[data-stage='turning'] .desk-card:not(.is-laid),
 .desk[data-stage='speaking'] .desk-card:not(.is-laid) {
     opacity: 0;
@@ -701,12 +702,15 @@
 }
 .desk-row {
     display: flex;
+    align-items: flex-start;
     justify-content: center;
     gap: 10px;
     margin-bottom: 18px;
 }
 .desk-row img {
+    /* Seven shrink to fit a phone. */
     width: 52px;
+    min-width: 0;
     height: auto;
     border-radius: 5px;
     box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 50%, transparent);

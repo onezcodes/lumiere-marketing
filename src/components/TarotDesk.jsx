@@ -10,21 +10,21 @@ import DeskLumi from './desk/DeskLumi';
 import DeskRoom from './desk/DeskRoom';
 import DeskSettings from './desk/DeskSettings';
 import { hasReadToday, markReadToday } from './desk/deskDaily';
-import { CARD, DECK_COUNT, LAYOUTS, STAGE_WIDTH } from './desk/deskLayout';
+import { CARD, DECK_COUNT, LAYOUTS, SPREADS, STAGE_WIDTH } from './desk/deskLayout';
 import { dealDeck, pickRandom, readDesk, shuffled } from './desk/deskReading';
 import { fadeOut, listenForTaps, play, savedSound, setSound, stopAll } from './desk/deskSound';
-import { DEFAULT_STYLE, lookOf, roomLight, saveStyle, savedStyle, styleVars } from './desk/deskStyle';
+import { DEFAULT_STYLE, lookOf, numeral, roomLight, saveStyle, savedStyle, styleVars } from './desk/deskStyle';
 import '../styles/desk.css';
 
 // `/tarot/*` is cached for a week: raise this after a new export of desk.json.
 const DESK_TEXTS_VERSION = 1;
 const INDEXES = Array.from({ length: DECK_COUNT }, (_, index) => index);
-const EMPTY = [null, null, null];
+const EMPTY = []; // no places until the draw starts
 const SIDES = ['left', 'right'];
 
 // Milliseconds. `open` is 700 a card, each 6 after the last (desk.css has the same numbers).
-const TIMES = { open: 1170, gather: 650, riffle: 240, turn: 200, turned: 3 * 160 + 550, speak: [1500, 1500, 600] };
-const REDUCED_TIMES = { open: 200, gather: 200, riffle: 0, turn: 0, turned: 200, speak: [400, 400, 400] };
+const TIMES = { open: 1170, gather: 650, riffle: 240, turn: 200, turned: (count) => count * 160 + 550, speak: [1500, 1500, 600] };
+const REDUCED_TIMES = { open: 200, gather: 200, riffle: 0, turn: 0, turned: () => 200, speak: [400, 400, 400] };
 const DOZES_AFTER = 9000;
 // Seconds into the speaking: the gold line is drawn, then the cards take this long to reach their ring.
 const LINK = 1.6;
@@ -44,22 +44,22 @@ function place(x, y, degrees, scale) {
 
 const boxStyle = ({ x, y, width, height }) => ({ left: px(x), top: px(y), width: px(width), height: px(height) });
 
-/** Where everything goes on each desk, as CSS. */
+/** Where everything goes on each desk with each number of cards, as CSS. */
+function cssPlaces(layout) {
+    return {
+        fan: INDEXES.map((index) => {
+            const { x, y } = layout.fanTop(index);
+            return place(x, y, -layout.fanAngle(index), layout.fanScale);
+        }),
+        slots: layout.slots.map(({ x, y }) => place(x, y - layout.slot.height / 2, 0, layout.slotScale)),
+        marks: layout.slots.map(({ x, y }) => boxStyle({ ...layout.slot, x: x - layout.slot.width / 2, y: y - layout.slot.height / 2 })),
+        fanBox: boxStyle(layout.fanBox),
+        slotBoxes: layout.slotBoxes.map(boxStyle),
+        table: { top: px(layout.top), width: px(STAGE_WIDTH), height: px(layout.height), '--zoom': layout.zoom, '--eye': layout.eye.toFixed(3), '--lift': (16 / layout.fanScale).toFixed(3) },
+    };
+}
 const PLACES = Object.fromEntries(
-    Object.entries(LAYOUTS).map(([shape, layout]) => [
-        shape,
-        {
-            fan: INDEXES.map((index) => {
-                const { x, y } = layout.fanTop(index);
-                return place(x, y, -layout.fanAngle(index), layout.fanScale);
-            }),
-            slots: layout.slots.map(({ x, y }) => place(x, y - layout.slot.height / 2, 0, layout.slotScale)),
-            marks: layout.slots.map(({ x, y }) => boxStyle({ ...layout.slot, x: x - layout.slot.width / 2, y: y - layout.slot.height / 2 })),
-            fanBox: boxStyle(layout.fanBox),
-            slotBoxes: layout.slotBoxes.map(boxStyle),
-            table: { top: px(layout.top), width: px(STAGE_WIDTH), height: px(layout.height), '--zoom': layout.zoom, '--eye': layout.eye.toFixed(3), '--lift': (16 / layout.fanScale).toFixed(3) },
-        },
-    ]),
+    Object.entries(LAYOUTS).map(([shape, spreads]) => [shape, Object.fromEntries(Object.entries(spreads).map(([count, layout]) => [count, cssPlaces(layout)]))]),
 );
 
 /** The squared deck, drawn as three layers of cards. It rests at full size and riffles at the fan's. */
@@ -87,12 +87,11 @@ const DUST = Array.from({ length: 14 }, (_, index) => {
 
 /**
  * The Tarot Desk page (/tarot-desk/): the app's reading room in the browser. A 78-card fan on the
- * table, three cards drawn, turned and read. The reading is the app's prepared one (`readDesk`);
- * nothing is sent anywhere. Each visitor gets one a day (`deskDaily`), then the download buttons.
+ * table, one to seven cards (Desk settings) drawn, turned and read. The reading is the app's prepared one (`readDesk`);
+ * nothing is sent anywhere. `deskDaily` can limit each visitor to one a day; it is off for now.
  */
 export default function TarotDesk() {
     const { copy, lang } = useLanguage();
-    const text = copy.tarot;
     const [data, setData] = useState(null);
     const [failed, setFailed] = useState(false);
     const [stage, setStage] = useState('choose'); // choose → drawing → turning → speaking → reading
@@ -101,13 +100,16 @@ export default function TarotDesk() {
     const [question, setQuestion] = useState('');
     const [drawn, setDrawn] = useState(EMPTY); // the fan index lying in each place
     const [returning, setReturning] = useState(null);
-    const [turned, setTurned] = useState(null); // the three cards, only once they are turned
+    const [turned, setTurned] = useState(null); // the drawn cards, only once they are turned
     const [waiting, setWaiting] = useState(false);
     const [canRead, setCanRead] = useState(false);
     const [readToday, setReadToday] = useState(false); // the prerendered page can't know
     const [status, setStatus] = useState(0);
     const [dozing, setDozing] = useState(false);
     const [style, setStyle] = useState(DEFAULT_STYLE); // Desk settings
+    const count = style.cards;
+    const text = count === 1 ? { ...copy.tarot, ...copy.tarot.one } : copy.tarot;
+    const placeNames = SPREADS[count].map((key) => copy.tarot.places[key]);
     const [soundOn, setSoundOn] = useState(true);
     const [closeUp, setCloseUp] = useState(null); // the turned card held up to look at
     const [showsSettings, setShowsSettings] = useState(false);
@@ -254,6 +256,7 @@ export default function TarotDesk() {
             return;
         }
         orderRef.current = dealDeck(data.deck);
+        updateDrawn(Array(count).fill(null));
         goTo('drawing');
         const times = reducedMotion() ? REDUCED_TIMES : TIMES;
         sequence([
@@ -263,8 +266,8 @@ export default function TarotDesk() {
         ]);
     };
 
-    const layout = LAYOUTS[style.shape];
-    const places = PLACES[style.shape];
+    const layout = LAYOUTS[style.shape][count];
+    const places = PLACES[style.shape][count];
     const look = lookOf(style.look);
     const vars = useMemo(() => styleVars(lookOf(style.look)), [style.look]);
     const light = roomLight(style.room, now);
@@ -291,7 +294,7 @@ export default function TarotDesk() {
             const turnedBy = Math.max(0, time - LINK - 0.7) * 40;
             const scale = layout.slotScale * (1 - 0.26 * orbit);
             cards.forEach((card, slot) => {
-                const angle = ((-90 + slot * 120 + turnedBy) * Math.PI) / 180;
+                const angle = ((-90 + (slot * 360) / cards.length + turnedBy) * Math.PI) / 180;
                 const from = layout.slots[slot];
                 const x = from.x + (layout.center.x + layout.ring * Math.cos(angle) - from.x) * orbit;
                 const y = from.y + (layout.center.y + layout.ring * Math.sin(angle) - from.y) * orbit;
@@ -380,12 +383,12 @@ export default function TarotDesk() {
                     // The day's reading is used once the cards show, not before.
                     setTurned(cards);
                     markReadToday();
-                    setReadToday(true);
+                    setReadToday(hasReadToday());
                     // Each card snaps down past the middle of its turn.
                     const run = runRef.current;
                     cards.forEach((_, slot) => window.setTimeout(() => run === runRef.current && play('flip'), reducedMotion() ? slot * 60 : 330 + slot * 160));
                 },
-                times.turned,
+                times.turned(cards.length),
             ],
             [() => setCanRead(true), 0],
         ]);
@@ -503,9 +506,9 @@ export default function TarotDesk() {
 
     let hint = '';
     if (stage === 'drawing') {
-        hint = left > 0 ? text.hint.replace('{n}', left) : text.putBackHint;
+        hint = left > 0 ? text.hint.replace('{n}', numeral(left, lang)) : text.putBackHint;
     } else if (stage === 'turning' && turned) {
-        hint = turned.map((item, slot) => `${text.places[slot]}: ${nameOf(item)}`).join(', ');
+        hint = turned.map((item, slot) => `${placeNames[slot]}: ${nameOf(item)}`).join(', ');
     } else if (stage === 'speaking') {
         hint = text.status[status];
     }
@@ -521,7 +524,7 @@ export default function TarotDesk() {
                 </a>
                 <div className="desk-heading">
                     <span className="desk-brand">LUMIERE · TAROT</span>
-                    <span className="desk-subtitle">{[...text.places, topicName].filter(Boolean).join(' · ')}</span>
+                    <span className="desk-subtitle">{[...(count > 3 ? [text.cardCount.replace('{n}', numeral(count, lang))] : placeNames), topicName].filter(Boolean).join(' · ')}</span>
                 </div>
                 <LanguageToggle />
                 <button
@@ -579,7 +582,7 @@ export default function TarotDesk() {
                                 {stage === 'drawing' &&
                                     places.marks.map((mark, slot) => (
                                         <div key={slot} className="desk-slot" style={mark}>
-                                            <span className="desk-slot-name">{text.places[slot]}</span>
+                                            <span className="desk-slot-name">{placeNames[slot]}</span>
                                         </div>
                                     ))}
                                 {stage === 'speaking' && (
@@ -635,7 +638,7 @@ export default function TarotDesk() {
                                         type="button"
                                         className="desk-card-button"
                                         style={places.slotBoxes[slot]}
-                                        aria-label={`${text.lookCloser}: ${text.places[slot]}, ${nameOf(item)}`}
+                                        aria-label={`${text.lookCloser}: ${placeNames[slot]}, ${nameOf(item)}`}
                                         onClick={() => lookCloser(slot)}
                                     />
                                 ))}
@@ -664,7 +667,7 @@ export default function TarotDesk() {
                                                     type="button"
                                                     className="desk-card-button"
                                                     style={places.slotBoxes[slot]}
-                                                    aria-label={`${text.putBack}: ${text.places[slot]}`}
+                                                    aria-label={`${text.putBack}: ${placeNames[slot]}`}
                                                     onClick={() => putBack(slot)}
                                                 />
                                             ),
@@ -677,7 +680,8 @@ export default function TarotDesk() {
 
                 {['drawing', 'turning', 'speaking'].includes(stage) && (
                     <div className="desk-bar" ref={barRef} tabIndex={-1}>
-                        <p className="desk-hint" aria-live="polite">
+                        {/* Five or seven names are too long to show; the close-up and the reading name each card. */}
+                        <p className={stage === 'turning' && count > 3 ? 'visually-hidden' : 'desk-hint'} aria-live="polite">
                             <Phrase text={hint} />
                         </p>
                         {stage === 'drawing' && (
@@ -752,7 +756,7 @@ export default function TarotDesk() {
                                 <Phrase text={text.daily} />
                             </p>
                             <button type="submit" className="btn btn-spring">
-                                {text.draw}
+                                {text.draw.replace('{n}', numeral(count, lang))}
                             </button>
                         </form>
                     ) : stage === 'reading' && reading ? (
@@ -805,7 +809,7 @@ export default function TarotDesk() {
                                     <li key={item.card.id}>
                                         <img className={item.reversed ? 'is-reversed' : undefined} src={artUrl(item.card)} alt="" width="280" height="480" />
                                         <div>
-                                            <span className="desk-place">{text.places[slot]}</span>
+                                            <span className="desk-place">{placeNames[slot]}</span>
                                             <strong>{nameOf(item)}</strong>
                                             {lang === 'en' && <span className="desk-keywords">{item.card.keywords.join(' · ')}</span>}
                                             <p className="desk-line" lang="my">
@@ -821,11 +825,19 @@ export default function TarotDesk() {
                             {readToday ? (
                                 download
                             ) : (
-                                <div className="desk-actions">
-                                    <button type="button" className="btn btn-spring" onClick={again}>
-                                        {text.again}
-                                    </button>
-                                </div>
+                                <>
+                                    <div className="desk-actions">
+                                        <button type="button" className="btn btn-spring" onClick={again}>
+                                            {text.again}
+                                        </button>
+                                    </div>
+                                    <div className="desk-download">
+                                        <p className="desk-note">
+                                            <Phrase text={text.more} />
+                                        </p>
+                                        <DeskDownload />
+                                    </div>
+                                </>
                             )}
                         </div>
                     ) : null}
@@ -836,7 +848,7 @@ export default function TarotDesk() {
 
             {closeUp !== null && turned && (
                 <DeskCloseUp
-                    place={text.places[closeUp]}
+                    place={placeNames[closeUp]}
                     name={nameOf(turned[closeUp])}
                     image={artUrl(turned[closeUp].card)}
                     reversed={turned[closeUp].reversed}
