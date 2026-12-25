@@ -17,5 +17,9 @@ html_handling = "auto-trailing-slash"
 #   npx wrangler secret put LUMIERE_WEBSITE_SECRET   (the same value as the Lumiere server's .env)
 #   npx wrangler secret put VISITOR_KEY              (its own value, only here: openssl rand -hex 32)
 
+# Cloudflare builds a preview of every branch (`wrangler preview`) and needs this block, even empty.
+# Previews get no secrets here, and visits to them are never counted.
+[previews]
+
 [build]
 command = "npm run build"
