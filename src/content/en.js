@@ -171,9 +171,9 @@ export default {
         eachCard: 'What each card is telling you',
         reversed: 'reversed',
         places: { answer: 'Answer', past: 'Past', present: 'Present', future: 'Future', challenge: 'Challenge', outcome: 'Outcome', near_future: 'Near future', you: 'You', others: 'Others', obstacle: 'Obstacle' },
-        daily: 'Free, no sign-up',
+        daily: 'One free reading a day, no sign-up',
         usedTitle: 'You’ve had today’s free reading',
-        usedBody: 'Come back tomorrow for another, or draw more in the app.',
+        usedBody: 'For more readings, download the Lumière app. Your next free one here is tomorrow.',
         getIphone: 'Get it for iPhone',
         getAndroid: 'Get it for Android',
         home: 'Back to Lumière',
@@ -185,7 +185,7 @@ export default {
         status: ['Reading your cards…', 'Joining the meanings…', 'Looking ahead…'],
         seo: {
             title: 'Tarot Desk — a free tarot reading in Burmese | Lumière',
-            description: 'Take a seat at Lumière’s Tarot Desk: pick a topic, draw 1, 3, 5 or 7 cards from a 78-card deck and read what they say in Burmese. Free, no sign-up.',
+            description: 'Take a seat at Lumière’s Tarot Desk: pick a topic, draw 1, 3, 5 or 7 cards from a 78-card deck and read what they say in Burmese. One free reading a day.',
         },
         settings: {
             title: 'Desk settings',

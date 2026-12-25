@@ -1,8 +1,8 @@
 // One free reading a day for each browser, on the visitor's own clock. This site's own rule: it has
 // nothing to do with the app's Tarot Desk sessions or credits.
-// Off for now: visitors can draw as often as they like. Turn it on again together with the copy
-// (`daily`, `usedTitle`, `usedBody` and the page description in en.js and my.js).
-const HAS_DAILY_LIMIT = false;
+// Turning it off goes together with the copy (`daily`, `usedTitle`, `usedBody` and the page
+// description in en.js and my.js). The server limits the AI's readings by itself.
+const HAS_DAILY_LIMIT = true;
 const STORAGE_KEY = 'lumiere-desk-read-on';
 let readOn = null; // stands in when storage is blocked (private mode)
 

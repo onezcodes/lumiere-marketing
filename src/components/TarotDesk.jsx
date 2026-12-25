@@ -87,7 +87,7 @@ const DUST = Array.from({ length: 14 }, (_, index) => {
 /**
  * The Tarot Desk page (/tarot-desk/): the app's reading room in the browser. A 78-card fan on the
  * table, one to seven cards (Desk settings) drawn, turned and read. The reading is the AI's
- * (`deskAi`) when it is on and answers, else the app's prepared one (`readDesk`). `deskDaily` can limit each visitor to one a day; it is off for now.
+ * (`deskAi`) when it is on and answers, else the app's prepared one (`readDesk`). `deskDaily` gives each visitor one a day.
  */
 export default function TarotDesk() {
     const { copy, lang } = useLanguage();
