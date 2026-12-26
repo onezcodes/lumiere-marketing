@@ -180,6 +180,10 @@
     font-size: 14px;
     line-height: 1.5;
 }
+/* Walone's Bold is as heavy as Figtree's 600: "Lumi" stays level with the Burmese beside it (myanmar.css). */
+html[lang='my'] :is(.desk .btn, .desk-says strong) {
+    font-weight: 600;
+}
 [lang='my'] .desk-says strong {
     line-height: 1.7;
 }

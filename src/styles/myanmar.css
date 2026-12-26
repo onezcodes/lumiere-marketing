@@ -1,0 +1,75 @@
+/*
+ * Burmese, over every section. Each size that differs sits with its own section; what holds for all
+ * of them is here. Three things the script needs that Latin doesn't:
+ *   - room: vowel signs and tone marks stack above and below, and Walone's own line box is 1.55em
+ *   - one weight: Walone has Regular and Bold only, and its Bold is as heavy as Figtree's 600. At 700 or
+ *     800, "Lumière" and "Plus" stand out from the Burmese around them
+ *   - no capitals and no letter spacing, which pulls the marks away from their letters
+ */
+html[lang='my']
+    :is(
+        .hero-title,
+        .h2,
+        .highlight-title,
+        .feature-title,
+        .step-title,
+        .guide-item-title,
+        .guide-number,
+        .plan-price,
+        .plan-name,
+        .plans-credits-text h3,
+        .daily-tarot-title,
+        .launch-panel-title,
+        .spin-wheel-now strong,
+        .spin-wheel-hub b,
+        .faq-item summary,
+        .btn,
+        .eyebrow,
+        .chip,
+        .notify-label,
+        .countdown-label,
+        .countdown-name
+    ) {
+    font-weight: 600;
+}
+html[lang='my'] :is(.hero-title, .h2, .highlight-title, .launch-panel-title, .feature-title, .step-title) {
+    text-wrap: balance;
+}
+html[lang='my'] :is(.hero-subtitle, .lead, .highlight-body, .feature-body, .step-body, .plan-note, .faq-item p) {
+    text-wrap: pretty;
+}
+html[lang='my'] :is(.feature-title, .spin-wheel-now strong) {
+    line-height: 1.6;
+}
+html[lang='my'] :is(.finder-card-label, .guide-chapter) {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 14px;
+}
+html[lang='my'] .guide-chapter {
+    font-weight: 600;
+}
+/* Walone's letters are smaller than Figtree's at the same size. */
+html[lang='my'] :is(.notify-note, .guide-where, .finder-card dt, .footer-bottom) {
+    font-size: 14px;
+    line-height: 1.7;
+}
+/* The spaces between phrases, not the gaps of a row. */
+html[lang='my'] .countdown-label {
+    column-gap: 0.32em;
+}
+/* Both halves of the countdown share their first line, and end together. */
+@media (min-width: 901px) {
+    html[lang='my'] .launch-first .countdown {
+        align-items: stretch;
+    }
+    html[lang='my'] .launch-first .notify-label {
+        line-height: 1.6;
+    }
+    html[lang='my'] .launch-first .notify-form {
+        margin-top: 16px;
+    }
+    html[lang='my'] .launch-first .countdown-tools {
+        margin-top: auto;
+    }
+}

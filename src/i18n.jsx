@@ -49,14 +49,6 @@ export function LanguageProvider({ initialLang, page = '', children }) {
         if (window.location.pathname !== meta.path + page) {
             window.history.replaceState(null, '', meta.path + page + window.location.search + window.location.hash);
         }
-        // The Myanmar font is large: fetch it only for people who read the page in Burmese.
-        if (lang === 'my' && !document.getElementById('font-myanmar')) {
-            const link = document.createElement('link');
-            link.id = 'font-myanmar';
-            link.rel = 'stylesheet';
-            link.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap';
-            document.head.appendChild(link);
-        }
         try {
             window.localStorage.setItem(STORAGE_KEY, lang);
         } catch {

@@ -1,4 +1,5 @@
 import { mascotCss, mascotImg } from './mascot-html.js';
+import { keepPhrases, MYANMAR_FACES, PHRASE_CSS } from './myanmar-font.js';
 import { visitScript } from './visits.js';
 
 /** Who stands beside each page's title. */
@@ -33,8 +34,9 @@ export function legalPage({ en, my, email, robots, siteUrl, kind }) {
     <meta name="robots" content="${escapeAttr(robots)}" />
     <link rel="canonical" href="${siteUrl}/${kind}/" />
     <link rel="icon" href="/favicon.ico" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&amp;family=Noto+Sans+Myanmar:wght@400;600;700&amp;display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&amp;display=swap" />
     <style>
+        ${MYANMAR_FACES}
         :root { color-scheme: light dark; }
         body { margin: 0; background: #fff; color: #42273b; font-family: Figtree, sans-serif; font-size: 17px; line-height: 1.6; }
         header, main { width: min(680px, calc(100% - 40px)); margin: 0 auto; }
@@ -45,9 +47,12 @@ export function legalPage({ en, my, email, robots, siteUrl, kind }) {
         h1 { font-size: clamp(32px, 5vw, 40px); line-height: 1.2; margin: 0 0 16px; }
         #en h1 { position: relative; }${mascotCss({ x: 'calc(100% - 62px)', y: 'calc(50% - 10px)', size: '116px', phoneSize: '84px', phoneX: 'calc(100% - 40px)', move: 'sway' })}
         article + article { margin-top: 56px; padding-top: 40px; border-top: 1px solid rgba(66, 39, 59, 0.15); }
-        article[lang='my'] { font-family: Figtree, 'Noto Sans Myanmar', sans-serif; line-height: 1.85; }
+        article[lang='my'] { font-family: Figtree, 'Z06-Walone', 'Noto Sans Myanmar', sans-serif; line-height: 1.85; }
+        article[lang='my'] h1 { font-size: clamp(26px, 4vw, 32px); font-weight: 600; line-height: 1.6; }
+        nav, footer { font-family: Figtree, 'Z06-Walone', 'Noto Sans Myanmar', sans-serif; }
         p { margin: 0 0 14px; }
         a { color: #42273b; }
+        ${PHRASE_CSS}
         .legal-lang { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #70566d; }
         article[lang='my'] .legal-lang { letter-spacing: 0; text-transform: none; font-size: 14px; }
         footer { padding: 8px 0 64px; color: #70566d; font-size: 14px; }
@@ -70,7 +75,7 @@ export function legalPage({ en, my, email, robots, siteUrl, kind }) {
     </header>
     <main>
         ${article(en, 'en')}
-        ${article(my, 'my')}
+        ${keepPhrases(article(my, 'my'))}
         <footer><a href="/">English</a> · <a href="/my/">မြန်မာ</a></footer>
     </main>
     ${visitScript('other')}
