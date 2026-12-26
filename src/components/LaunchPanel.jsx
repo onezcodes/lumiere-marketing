@@ -23,8 +23,8 @@ export default function LaunchPanel() {
             </div>
             <div className="launch-panel-actions">
                 <AppStoreButton variant="spring" />
+                <GooglePlayButton variant="spring" />
                 <ApkPureButton />
-                <GooglePlayButton />
                 <ShareButton text={launch.shareLive} label={launch.shareFriends} />
             </div>
         </div>
