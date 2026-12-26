@@ -3595,6 +3595,23 @@ html[lang='my'] .launch-panel-actions .btn-spring {
         font-size: 14px;
     }
 }
+/* Small phones: smaller labels, so they stay inside their buttons. */
+@media (max-width: 380px) {
+    html[lang='my'] .launch-panel-title {
+        font-size: 29px;
+    }
+    .launch-panel-actions .btn,
+    .launch-panel-actions .btn-spring,
+    html[lang='my'] .launch-panel-actions .btn-spring {
+        gap: 7px;
+        padding-inline: 8px;
+        font-size: 14px;
+    }
+    .launch-panel-actions .btn svg {
+        width: 24px;
+        height: 24px;
+    }
+}
 @media (max-width: 520px) {
     .daily-tarot {
         gap: 12px;
