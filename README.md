@@ -32,6 +32,8 @@ The hero leads with the countdown to 1 January 2027, 9:00 AM Myanmar time (`LAUN
 
 Lumi and the twelve zodiac mascots (`src/components/Mascot.jsx`) are decoration: no alt text, and still for `prefers-reduced-motion`. Where each stands, its size and how it moves are in `src/styles/mascots.css`; the beta and legal pages use `src/mascot-html.js`. The glow and ground shadow under each take their colour and foot line from `src/mascot-look.js`. The art is `public/lumi/` (the app's poses) and `public/zodiac/<sign>.webp` at 400px, with `<sign>-96.webp` for the hero's sign strip. After changing a picture, give it a new name: Cloudflare and browsers keep them for a week. The Tarot Desk has only its own Lumi.
 
+On the home page there is one Lumi, who flies from section to section as the visitor scrolls (`src/components/TravellingLumi.jsx`). The Lumi in each section is hidden and marks where she lands, her size and her pose, so to give her a new stop, put a `<Mascot name="wave" …>` there. With `prefers-reduced-motion` she doesn't travel and each section shows its own.
+
 The Features, Wallpapers and Trust cards have pictures in the same style: one `<symbol>` each in `src/assets/feature-stickers.svg`, named by `sticker` in `src/content/en.js` and `my.js`.
 
 ## Live demos

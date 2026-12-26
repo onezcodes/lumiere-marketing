@@ -383,6 +383,50 @@ html[lang='my'] .at-reader-foot {
     }
 }
 
+/* ---------- Travelling Lumi (components/TravellingLumi.jsx) ---------- */
+/* Over the sections, under the birthday picker and the header. */
+.lumi-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: none;
+    overflow: hidden;
+    overflow: clip;
+    pointer-events: none;
+}
+.lumi-travels #root {
+    position: relative;
+}
+.lumi-travels .lumi-layer {
+    display: block;
+}
+.travelling-lumi {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 112px;
+    height: 112px;
+    transform-origin: 50% 86%;
+    filter: drop-shadow(0 6px 8px rgba(45, 27, 41, 0.22));
+}
+.travelling-lumi img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.lumi-star {
+    position: fixed;
+    width: 18px;
+    height: 18px;
+    margin: -9px;
+}
+/* The sections' own Lumis only mark her spots. */
+.lumi-travels main img[src^='/lumi/'] {
+    visibility: hidden;
+    animation: none;
+}
+
 /* ---------- How they move ---------- */
 @media (prefers-reduced-motion: no-preference) {
     .mascot-sway {

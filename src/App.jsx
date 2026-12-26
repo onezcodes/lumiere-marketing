@@ -9,6 +9,7 @@ import Hero from './components/Hero';
 import Highlights from './components/Highlights';
 import Plans from './components/Plans';
 import Steps from './components/Steps';
+import TravellingLumi from './components/TravellingLumi';
 import Trust from './components/Trust';
 import Wallpapers from './components/Wallpapers';
 import LazySection from './components/LazySection';
@@ -40,6 +41,7 @@ export default function App({ initialLang }) {
                     <GetApp />
                 </main>
                 <Footer />
+                <TravellingLumi />
             </LanguageProvider>
         </ThemeProvider>
     );
