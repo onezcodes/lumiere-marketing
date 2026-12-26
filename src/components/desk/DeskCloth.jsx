@@ -1,10 +1,6 @@
 import { outline } from './deskLayout';
 
-/**
- * The table in its shape and look: cloth, gold rim, and each lit
- * lamp's pool of light. `glow` is how brightly each lamp shines; `day` how light the room is. `id` keeps
- * the gradients of two tables on one page apart.
- */
+/** The table in its shape and look, small, for the preview in Desk settings. `id` keeps its gradients apart from the page's. */
 export default function DeskCloth({ id = 'desk', shape, look, width = 360, height, glow = { left: 0, right: 0 }, day = 1 }) {
     const edge = outline(shape, width, height);
     const dark = (1 - day) * (0.18 + 0.14 * (1 - (glow.left + glow.right) / 2));
@@ -41,10 +37,10 @@ export default function DeskCloth({ id = 'desk', shape, look, width = 360, heigh
             <path d={edge} fill="#000" fillOpacity={dark} />
             <path d={edge} fill="#fff" fillOpacity={0.05 * day} />
             {['left', 'right'].map((side) => (
-                <path key={side} className="desk-pool" d={edge} fill={`url(#${id}-${side})`} opacity={glow[side]} />
+                <path key={side} d={edge} fill={`url(#${id}-${side})`} opacity={glow[side]} />
             ))}
             <g fill="none">
-                <path className="desk-rim" pathLength="1" d={outline(shape, width, height, 2)} stroke={look.rim} strokeWidth="2.5" />
+                <path d={outline(shape, width, height, 2)} stroke={look.rim} strokeWidth="2.5" />
                 <path d={outline(shape, width, height, 12)} stroke={look.rim} strokeOpacity="0.35" />
             </g>
         </svg>

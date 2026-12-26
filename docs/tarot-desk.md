@@ -4,6 +4,8 @@ How to build the app's Tarot Desk as a live demo on this site. Taken from the ap
 
 **What it is:** a visitor sits at a velvet table in a small reading room. A 78-card deck is fanned along the far side. They draw three cards toward them, turn them over, and read what the cards say together.
 
+**Changed 27 December 2026:** the desk has its own look here, no longer the app's: a large table on a laptop, topic stickers on the cloth, Lumi saying each step in a bubble, brass lanterns, and cards that lie upright on the leaning table. The rules of the draw are still the app's. Where a section below still gives the app's numbers, `desk.css` and `deskLayout.js` are right.
+
 ## Decisions this doc assumes
 
 Not confirmed yet. Change them here first if any is wrong.
@@ -21,12 +23,11 @@ Not confirmed yet. Change them here first if any is wrong.
 
 | Stage | On screen | Moves on when |
 |---|---|---|
-| `intro` | The table lights up, the deck lands and riffles | 2.9 s pass, or a tap skips it |
-| `choose` | Topic chips, optional question, **Draw 3 cards** | They press Draw |
-| `drawing` | The deck fans out. Moving along the fan slides out the card under the pointer; letting go draws it to the next empty place. **Shuffle** is under the table. | Three cards are down and they press **Turn the cards** |
+| `choose` | Four topics with stickers on the table, optional question, **Draw 3 cards** | They press Draw |
+| `drawing` | The deck fans out. Moving along the fan slides out the card under the pointer; letting go draws it to the next empty place. Lumi says which place it is for and that place lights up. **Shuffle** and **Lumi, pick for me** (any card) are below. | Three cards are down and they press **Turn the cards** |
 | `turning` | Cards turn over one by one. Tapping a turned card shows it large. | They press **Read my cards** |
 | `speaking` | Cards glow in turn, a gold line joins them, they circle a light | 3.6 s pass |
-| `reading` | Headline, pattern chips and lines, then each card with its meaning | **Draw again** goes back to `choose` |
+| `reading` | Lumi tells it: each card in turn, then the answer (`desk/DeskReadingPanel.jsx`). A typed question is the visitor's own bubble, right above hers. Changed 27 December 2026 | **Next card**, a tap on a card or step, or a swipe; **Skip to the answer**. **Draw again** goes back to `choose` |
 
 Rules to keep from the app:
 
@@ -41,9 +42,10 @@ Rules to keep from the app:
 | File | Change |
 |---|---|
 | `src/components/TarotDesk.jsx` | New: the stages and the controls. Loaded with `lazy()`, as `Tarot` is now. |
-| `src/components/desk/deskLayout.js` | New: geometry ([code below](#geometry)) |
+| `src/components/desk/deskLayout.js` | New: where the cards go ([below](#geometry)) |
 | `src/components/desk/deskReading.js` | New: the reading ([code below](#the-reading)) |
 | `src/components/desk/DeskRoom.jsx` | New: canvas with the curtain, bead strings and light; the lamps |
+| `src/components/desk/DeskTable.jsx`, `DeskLamp.jsx` | New: the table and the wall lanterns |
 | `src/components/desk/deskSound.js` | New: the sounds |
 | `src/styles/desk.css` | New: import it in `TarotDesk.jsx`, so it loads with the demo |
 | `public/tarot/desk.json` | New: Burmese texts ([export below](#burmese-texts)) |
@@ -57,160 +59,47 @@ Rules to keep from the app:
 
 ## Geometry
 
-The oval table was drawn at **360 × 500** design points. Every position is on that flat cloth; multiply by `scale`. This is a port of the app's `TarotTableLayout`.
+`deskLayout.js` places the cards; `desk.css` sizes the table. Both use design points: `--u` is one. A phone's scene is 390 points wide, a laptop's 1440 (from 900px), and `--u` shrinks when the window is short, so the table and its buttons fit without scrolling.
 
-```js
-// The Tarot Desk's geometry: the oval table, ported from the app's TarotTableLayout (iOS).
-// Everything is in design points on a flat 360 × 500 cloth; multiply by `scale` to draw.
-export const TABLE = { width: 360, height: 500 };
-export const CARD = { width: 74, height: 127 };
-export const FAN_CARD = { width: 30, height: 52 };
-export const DECK_COUNT = 78;
-export const DECK = { x: 180, y: 130 }; // the squared deck before it fans
-export const CENTER = { x: 180, y: 290 }; // the light the cards circle
-export const SLOTS = [
-    { x: 90, y: 250 }, // past
-    { x: 180, y: 250 }, // present
-    { x: 270, y: 250 }, // future
-];
-export const FAN_LIFT = 16;
-export const RING_RADIUS = 100;
-
-const FAN = { x: 180, y: -56.5, radius: 160, spread: 35.5 };
-const RAD = Math.PI / 180;
-
-/** Degrees from straight below the pivot: negative left, positive right. */
-export const fanAngle = (index) => -FAN.spread + (2 * FAN.spread * index) / (DECK_COUNT - 1);
-
-/** The middle of a fanned card's top edge. Draw it with `transform-origin: 50% 0` and `rotate(-fanAngle)`. */
-export function fanTop(index, lift = 0) {
-    const angle = fanAngle(index) * RAD;
-    const reach = FAN.radius - FAN_CARD.height / 2 + lift;
-    return { x: FAN.x + reach * Math.sin(angle), y: FAN.y + reach * Math.cos(angle) };
-}
-
-/** Whether a point on the flat cloth is on the fan. */
-export function isOnFan({ x, y }) {
-    const distance = Math.hypot(x - FAN.x, y - FAN.y);
-    const angle = Math.atan2(x - FAN.x, y - FAN.y) / RAD;
-    return distance <= FAN.radius + FAN_CARD.height / 2 + 20 && Math.abs(angle) <= FAN.spread + 6;
-}
-
-/** The nearest card still in the fan to a point on the flat cloth, or null. */
-export function fanIndexAt({ x, y }, drawn) {
-    const angle = Math.atan2(x - FAN.x, Math.max(1, y - FAN.y)) / RAD;
-    const guess = Math.round(((angle + FAN.spread) / (2 * FAN.spread)) * (DECK_COUNT - 1));
-    const start = Math.min(Math.max(guess, 0), DECK_COUNT - 1);
-    for (let distance = 0; distance < DECK_COUNT; distance += 1) {
-        for (const index of [start - distance, start + distance]) {
-            if (index >= 0 && index < DECK_COUNT && !drawn.has(index)) {
-                return index;
-            }
-        }
-    }
-    return null;
-}
-
-// The lean: 25° away from the visitor about the table's near edge.
-export const TILT = 25;
-export const LEAN_ZOOM = 1.16;
-export const EYE = TABLE.height / 1.2; // the CSS perspective, in design points
-const SIN = Math.sin(TILT * RAD);
-const COS = Math.cos(TILT * RAD);
-
-/** Where a point on the flat cloth shows once the table leans. */
-export function leaned({ x, y }) {
-    const fromFoot = y - TABLE.height;
-    const k = (EYE / (EYE - fromFoot * SIN)) * LEAN_ZOOM;
-    return { x: TABLE.width / 2 + (x - TABLE.width / 2) * k, y: TABLE.height + fromFoot * COS * k };
-}
-
-/** `leaned` undone: from a pointer over the leaned table to the spot on the flat cloth. */
-export function unleaned({ x, y }) {
-    const ys = (y - TABLE.height) / LEAN_ZOOM;
-    const flat = (ys * EYE) / (EYE * COS + ys * SIN);
-    const k = (EYE / (EYE - flat * SIN)) * LEAN_ZOOM;
-    return { x: TABLE.width / 2 + (x - TABLE.width / 2) / k, y: TABLE.height + flat };
-}
-
-/** A card's place on the ring while the cards speak, `turn` degrees in. */
-export function ring(index, count, turn) {
-    const angle = (-90 + (index * 360) / count + turn) * RAD;
-    return { x: CENTER.x + RING_RADIUS * Math.cos(angle), y: CENTER.y + RING_RADIUS * Math.sin(angle) };
-}
-```
-
-### The stage
-
-- The stage is **360 × 510** design points. The table's 360 × 500 box sits 5 points from its top and bottom. Once leaned, its far edge shows at y = 156 on the stage, which leaves room above for the lamps, Lumi and the logo.
-- `scale = stage width / 360`. Set it with a `ResizeObserver` as `--s` on the stage and size everything as `calc(var(--s) * 30px)`. Cap the stage at 540px wide (`scale` 1.5).
-- Below 900px the stage goes between the heading and the reading, as the current demo does.
-
-### The lean
-
-One transform on the table does it; its children stay flat on the cloth:
-
-```css
-.desk-table {
-    transform-origin: 50% 100%;
-    /* LEAN_ZOOM, EYE and TILT from deskLayout.js */
-    transform: scale(1.16) perspective(calc(var(--s) * 416.667px)) rotateX(25deg);
-}
-```
-
-This was checked in Chrome: elements inside the leaned table land exactly where `leaned()` says.
+- Card positions are measured from the middle of the table's far edge (`--edge` in `desk.css`).
+- `TABLES` has the four tables: phone and laptop, square and oval. For each: the fan's arc, the places for 1, 3, 5 and 7 cards while drawing (`draw`), where the turned cards go when that differs (`shown`), and the ring they circle.
+- The cloth leans (`rotateX`), but the cards don't, so art and names stay readable and pointer positions need no perspective maths.
+- On a phone, 5 and 7 places show numbers; Lumi says each name.
 
 ### Pointer input
 
-- Put a transparent layer over the stage, outside the leaned table. Turn a pointer position into stage points, subtract the 5-point top gap, then use `unleaned()`. Don't use `offsetX`/`offsetY` on leaned elements, since browsers disagree about them in 3D.
-- `pointerdown` counts only if `isOnFan()`. On `pointermove`, `fanIndexAt()` gives the card to slide out. `pointerup` draws it. `pointercancel` draws nothing.
-- With a mouse, also slide the card out on hover.
-- Set **`touch-action: pan-y`** on that layer. Moving along the fan is sideways, so this keeps the page scrolling when someone swipes up over the table. `touch-action: none` would trap them.
-- Use `setPointerCapture`, so a finger that leaves the fan keeps its card.
+- A transparent button lies over the fan. `isOnFan()` and `fanIndexAt()` turn a pointer position into a card.
+- `pointerdown` counts only on the fan. `pointermove` slides out the card under the pointer, with a mouse also on hover. `pointerup` draws it. `pointercancel` draws nothing.
+- **`touch-action: pan-y`**: moving along the fan is sideways, so a swipe up still scrolls the page.
+- On a phone neighbouring cards are only about 3px apart. That is fine: the card that slides out shows which one will be drawn.
 
-### Drawing the fan
+### Drawing, putting back, shuffling
 
-- 78 cards are on screen, so give fanned cards a **plain back** (gradient, border, one small mark) in CSS or one shared image. Don't put the full card-back SVG in each one.
-- Position each with `fanTop(index)`, `transform-origin: 50% 0`, `rotate(-fanAngle(index)deg)`.
-- Slide out the card under the pointer with `fanTop(index, FAN_LIFT)` and give it a gold glow.
-- On a phone neighbouring cards are only about 2px apart. That is fine: the card that slides out shows which one will be drawn.
+- A drawn card flies up toward the visitor and lands with a few stars (`flyTo`).
+- A card put back flies up under its own place, the others lean away, it slides in and they close up (`flyHome`).
+- A shuffle gathers the deck, riffles its halves into each other card by card, twice, cuts it and opens the fan again from the left. Lumi juggles six cards meanwhile. The order really changes (`shuffled`); laid cards stay.
+- The cards left in the fan always share it evenly (`seatsOf`), after a draw, a return or a shuffle, so nothing shows where a card came from.
 
 ## Timing
 
 Progress in the app eases out as `1 - (1 - x)³`. The curves for springs are close matches, so tune them by eye.
 
-**Intro** (seconds from the start). Start it when half the stage is on screen. Play it in full once a day (`localStorage`); after that, start at 1.0.
-
-| From–to | What |
-|---|---|
-| 0–0.8 | Lamp glow grows from 30% to full size |
-| 0.35–1.05 | Table grows from 55% to full size |
-| 0.2–1.2 | Logo and lamps fade in |
-| 0.7–1.8 | Gold rim draws itself (inner line 0.9–2.0) |
-| 1.05–1.6 | Deck drops 300 points onto the cloth, scaling from 1.3 to 1, then a 6-point bounce until 1.85 |
-| 1.05–1.55 | Lumi comes up behind the table |
-| 1.75–2.65 | Deck riffles: two halves slide 44 points out, turn 9°, and return |
-| 2.35–2.85 | Controls slide up 48px |
-| 2.9 | `choose` |
-
-**The rest**
-
 | Moment | Timing |
 |---|---|
-| Fan opens | Starts 450 ms after Draw. 700 ms a card, each 6 ms after the last. `cubic-bezier(0.3, 1.25, 0.5, 1)` |
-| Card slides out under the pointer | 120 ms ease-out |
-| Card flies to its place | 600 ms, `cubic-bezier(0.3, 1.35, 0.5, 1)`. Set-down sound at 360 ms. |
-| Card put back | 500 ms. Its place is free after 480 ms. |
-| Shuffle | Fan gathers 650 ms, two riffles of 240 ms out and 240 ms back (26 points, 8°), fans out 700 ms |
+| Fan opens | Starts 450 ms after Draw. 620 ms a card, each 7 ms after the last |
+| Card slides out under the pointer | 140 ms ease-out |
+| Card flies to its place | 700 ms. Set-down sound at 560 ms. |
+| Card put back | 950 ms. The next card can be drawn then. |
+| Shuffle | About 4.4 s: gather 600 ms, two riffles of 300 + 740 ms, a cut of 570 ms, fan opens 1180 ms (`TIMES`) |
 | Cards turn | Starts after 200 ms. 550 ms each, 160 ms apart. The card grows 20% halfway. |
 | **Read my cards** appears | 3 × 160 + 550 ms after turning starts |
 | Cards speak: glow | Each card 1.1 s, 200 ms apart |
 | Cards speak: gold line | 0.2–1.6 s |
 | Cards speak: circling | From 1.6 s, 0.8 s to reach the ring, then 40° a second, cards at 74% size (`ring()`) |
-| Status line under the table | Changes every 1.5 s |
+| Lumi's words | Changes every 1.5 s |
 | Reading opens | At 3.6 s, 350 ms fade |
 
-**Reduced motion** (`prefers-reduced-motion`): skip the intro, move cards with a 200 ms ease and no spring, turn them without spinning, speak for 1.2 s without the line or circling, and stop all swaying. `global.css` already turns off CSS animations, but transitions and canvas loops need their own check.
+**Reduced motion** (`prefers-reduced-motion`): move cards with a 200 ms ease and no spring, turn them without spinning, speak for 1.2 s without the line or circling, and stop all swaying. `global.css` already turns off CSS animations, but transitions and canvas loops need their own check.
 
 ## The look
 
@@ -237,10 +126,9 @@ Back to front:
 
 1. **Curtain:** nine vertical folds, each a sideways gradient `#150D13` → cloth colour → `#150D13`, swaying slightly. It fades to the room colour in the lower half so the controls stay readable.
 2. **Bead strings:** four a side, gold dots every 7px, now and then one twinkles. Leave them out below 400px if they crowd the lamps.
-3. **Logo:** 190 × 44 points, gold gradient, 129 points above the table's far edge. Use `public/brand/lumiere-L-wordmark-on-dark.svg` as a CSS `mask`.
-4. **Two wall lamps:** 54 × 92 points, 4 points in from each side, centred 18 points above the far edge. Each is a real `<button>` that switches its lamp. Draw them as one SVG, mirrored for the right side; the path is `WallLamp` in the app's `ios/Lumiere/Features/Home/TarotRoom.swift`.
-5. **Lumi:** see below. It sits behind the table.
-6. **The table**, then the pointer layer.
+3. **Two wall lanterns:** brass, with a candle. Each is a real `<button>` that lights or puts out its candle. One SVG, mirrored for the right side.
+4. **Lumi:** see below. Behind the table on a phone, beside her bubble at its far side on a laptop.
+5. **The table**, then the pointer layer.
 
 **Light:** keep the demo at night with both lamps on. The app also changes the light for day and dusk; that can come later. A lit lamp throws a warm pool (`#FFB347` at 30%) on the table's far corner on its side (centred at 12% or 88% across, 6% down, fading out over half the table's width). With both lamps off, the cloth darkens from 18% to 32% black.
 
@@ -248,16 +136,16 @@ Draw the curtain and beads on one canvas, following `art/Starfield.jsx`: pixel r
 
 ### Lumi
 
-168 × 168 points, centred, its middle 34 points above the far edge, so the table hides its lower part.
+About 168 × 168 points. On a phone the table hides its lower part.
 
 | Stage | Picture |
 |---|---|
-| `intro`, `choose` | Wave |
-| Riffle or shuffle | Calm, with six small cards flying from hand to hand |
+| `choose`, cards turned | Wave |
+| Shuffle | Calm, with six small cards flying from hand to hand |
 | `drawing` | Holding, leaning up to 7° toward the card under the pointer. After 9 s without a touch: Asleep, until the next touch. |
 | `turning` | Gasp, the same for every card |
 | `speaking` | Calm |
-| `reading` | Gone |
+| `reading` | Beside her speech bubble: Calm and Holding by turns, Wave at the answer |
 
 Lumi must never seem to call a card good or bad, or point at one. It is decoration: `alt=""`.
 
@@ -313,18 +201,19 @@ export function readDesk(topic, drawn, texts) {
 
 Show, in order:
 
-1. The question, if there was one.
-2. The headline.
-3. Pattern chips, then their lines. There may be none.
-4. For each card: its place, name ("The Star · reversed"), small picture and meaning.
-5. The entertainment disclaimer.
-6. The download buttons. **Draw again** shows only once a new day has started.
+1. The question, if there was one. It stays above the cards.
+2. Each card, one at a time: its place, name, whether it is reversed, and meaning.
+3. The answer: the headline, then the pattern chips and their lines (there may be none), or the AI's summary and advice.
+4. The download buttons, with the answer.
+5. The entertainment disclaimer, always under the reading.
+
+**Draw again** and the buttons: **Draw again** shows only once a new day has started.
 
 Shuffle with `crypto.getRandomValues`, not `Math.random`. Settle the order and which cards are reversed when Draw is pressed.
 
 ### Burmese texts
 
-The meanings exist **only in Burmese**. On the English page, show the card's name and its English `keywords` from `deck.json`, then the Burmese under the existing `answerNote` line, as the current demo does.
+The meanings exist **only in Burmese**. On the English page, show the card's name and its English `keywords` from `deck.json`, then the Burmese. No line explains it (removed 27 December 2026).
 
 Save this outside the site's `public/` folder (for example `scripts/export-desk-texts.php`) and run it from this repo:
 
@@ -369,8 +258,9 @@ Add to `tarot` in both content files. Lines marked † are the app's own; the ot
 | `title` | Take a seat at the Tarot Desk | Tarot Desk မှာ ကတ်ဆွဲကြည့်ပါ |
 | `intro` | Pick a topic, draw three cards and read what they say together. | အကြောင်းအရာ ရွေးပြီး ကတ် ၃ ချပ် ဆွဲပါ။ ကတ်တွေ အတူတူ ဘာပြောနေလဲ ဖတ်ကြည့်ပါ။ |
 | `draw` | Draw 3 cards | ကတ် ၃ ချပ် ဆွဲမယ် |
-| `hint` | Point at a card and let go · {n} to go † | ကတ်တစ်ချပ်ကို ထိပြီး လွှတ်လိုက်ပါ · {n} ချပ် ကျန်သေးတယ် |
-| `putBackHint` | Tap a card you don't like to put it back † | မကြိုက်တဲ့ကတ်ကို နှိပ်ပြီး ပြန်ထည့်လို့ရပါတယ် † |
+| `ask`, `pick`, `pickSub`, `turnNow`, `ready`, `readySub` | What Lumi says at each step | |
+| `pickForMe` | Lumi, pick for me | Lumi ရွေးပေးပါ |
+| `putBackHint` | Tap a card to put it back. | ပြန်ရွေးချင်ရင် ကတ်ကို နှိပ်ပါ။ |
 | `shuffle` | Shuffle † | ကတ်မွှေမယ် |
 | `turn` | Turn the cards † | ကတ်တွေ လှန်မယ် |
 | `liftHint` | Tap a card to see it up close † | ကတ်ကို နှိပ်ပြီး အနီးကပ် ကြည့်လို့ရပါတယ် † |
@@ -384,7 +274,7 @@ Add to `tarot` in both content files. Lines marked † are the app's own; the ot
 | `sound` | Sound | အသံ |
 | `lamps` | Left wall lamp, Right wall lamp † | ဘယ်ဘက် နံရံမီးအိမ်၊ ညာဘက် နံရံမီးအိမ် |
 
-- Topic names are in `desk.json` (`topics`). `placeholder`, `loading`, `failed`, `retry`, `answerNote` and `youAsked` stay.
+- Topic names are in `desk.json` (`topics`). `placeholder`, `loading`, `failed`, `retry` and `youAsked` stay.
 - Disclaimer: reuse the text of the "For entertainment" item in `trust.items`, already in both languages.
 - Remove `choose`, `verdicts`, `leans` and `card` with the old demo.
 
@@ -445,9 +335,9 @@ This site is built for slow connections, so:
 ## Accessibility
 
 - The fan is one focusable button, "Draw a card", which draws a random card from the fan. Hide the 78 cards from screen readers.
-- Laid cards are real buttons: "Put back: Past" while drawing, then "Look closer: Past, The Star, reversed". Place them on the flat layer using `leaned()`, so their focus rings line up.
+- Laid cards are real buttons: "Put back: Past" while drawing, then "Look closer: Past, The Star, reversed". They lie exactly over the cards, so their focus rings line up.
 - The large card view is a `<dialog>`: it takes focus, closes on Esc or a tap, and returns focus to its card.
-- Announce the stage hint and the headline in an `aria-live="polite"` region.
+- Announce what Lumi says and the headline in an `aria-live="polite"` region.
 - When the reading opens on a phone, scroll to it as the current demo does, without smooth scrolling under reduced motion.
 - Put `lang="my"` on Burmese text on the English page.
 - The component is not prerendered, but still read `window` and `localStorage` only in effects.

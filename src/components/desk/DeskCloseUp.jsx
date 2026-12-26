@@ -18,7 +18,8 @@ export default function DeskCloseUp({ place, name, image, reversed, hint, onClos
                 <span className="desk-closeup-place">{place}</span>
                 <img className={reversed ? 'is-reversed' : undefined} src={image} alt="" width="280" height="480" />
                 <strong>{name}</strong>
-                <span className="desk-closeup-hint">
+                {/* Only read aloud: the card is the whole screen, so a tap anywhere is what people try. */}
+                <span className="visually-hidden">
                     <Phrase text={hint} />
                 </span>
             </button>
