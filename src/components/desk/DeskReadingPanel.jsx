@@ -182,11 +182,6 @@ export default function DeskReadingPanel({ nodeRef, turned, reading, written, st
                                         <Phrase text={text.aiFailed} />
                                     </p>
                                 )}
-                                {written && (at === 0 || isAnswer) && (
-                                    <p className="desk-note">
-                                        <Phrase text={text.aiBy} />
-                                    </p>
-                                )}
                             </div>
                             {isWriting ? (
                                 <div className="desk-go">
