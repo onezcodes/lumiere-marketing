@@ -81,7 +81,15 @@ function cardBack(look) {
 }
 
 /** The look as CSS variables, for desk.css. */
-export const styleVars = (look) => ({ '--night': look.night, '--cloth': look.cloth, '--gold': look.rim, '--gold-bright': look.rimLight, '--card-back': cardBack(look) });
+export const styleVars = (look) => ({
+    '--night': look.night,
+    '--cloth': look.cloth,
+    '--cloth-light': look.clothLight,
+    '--cloth-deep': look.clothDeep,
+    '--gold': look.rim,
+    '--gold-bright': look.rimLight,
+    '--card-back': cardBack(look),
+});
 
 const clamp = (x) => Math.min(Math.max(x, 0), 1);
 const smooth = (t) => t * t * (3 - 2 * t);

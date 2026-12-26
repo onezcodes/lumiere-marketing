@@ -2,16 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../i18n';
 import LanguageToggle from './LanguageToggle';
 import Phrase from './Phrase';
+import Sticker from './Sticker';
 import DeskCloseUp from './desk/DeskCloseUp';
-import DeskCloth from './desk/DeskCloth';
 import DeskDownload from './desk/DeskDownload';
 import DeskLamp from './desk/DeskLamp';
 import DeskLumi from './desk/DeskLumi';
+import DeskReadingPanel from './desk/DeskReadingPanel';
 import DeskRoom from './desk/DeskRoom';
 import DeskSettings from './desk/DeskSettings';
+import DeskTable from './desk/DeskTable';
 import { askAi, HAS_AI, prepareAi } from './desk/deskAi';
 import { hasReadToday, markReadToday } from './desk/deskDaily';
-import { CARD, DECK_COUNT, LAYOUTS, SPREADS, STAGE_WIDTH } from './desk/deskLayout';
+import { DECK_COUNT, LAYOUTS, seatsOf, SPREADS } from './desk/deskLayout';
 import { dealDeck, pickRandom, readDesk, shuffled } from './desk/deskReading';
 import { fadeOut, listenForTaps, play, savedSound, setSound, stopAll } from './desk/deskSound';
 import { DEFAULT_STYLE, lookOf, numeral, roomLight, saveStyle, savedStyle, styleVars } from './desk/deskStyle';
@@ -23,53 +25,55 @@ const INDEXES = Array.from({ length: DECK_COUNT }, (_, index) => index);
 const EMPTY = []; // no places until the draw starts
 const SIDES = ['left', 'right'];
 
-// Milliseconds. `open` is 700 a card, each 6 after the last (desk.css has the same numbers).
-const TIMES = { open: 1170, gather: 650, riffle: 240, turn: 200, turned: (count) => count * 160 + 550, speak: [1500, 1500, 600] };
-const REDUCED_TIMES = { open: 200, gather: 200, riffle: 0, turn: 0, turned: () => 200, speak: [400, 400, 400] };
+const TOPIC_STICKERS = { general: 'crystal-ball', love: 'hearts', career: 'briefcase', money: 'coins' };
+const LAPTOP = '(min-width: 900px)'; // desk.css changes there too
+
+// Milliseconds. Each move takes its CSS time (desk.css) plus the last card's delay (`delayOf`).
+const TIMES = { open: 1180, gather: 600, split: 300, weave: 740, cut: 280, join: 290, fly: 700, home: 950, turn: 200, turned: (count) => count * 160 + 550, speak: [1500, 1500, 600] };
+const REDUCED_TIMES = { open: 200, turn: 0, turned: () => 200, speak: [400, 400, 400] };
 const DOZES_AFTER = 9000;
 // Seconds into the speaking: the gold line is drawn, then the cards take this long to reach their ring.
 const LINK = 1.6;
 const TO_RING = 0.8;
 
-// `--u` is one design point: a 360th of the stage's width (desk.css).
-const px = (points) => `calc(var(--u) * ${points.toFixed(3)})`;
+// `--u` is one design point (desk.css, deskLayout.js).
+const px = (points) => `calc(var(--u) * ${points.toFixed(2)})`;
 const artUrl = (card) => `/tarot/${card.image}.webp`;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 const getJson = (url) => fetch(url).then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))));
 
-/** Every card is drawn at full size and hung from the middle of its top edge. */
-function place(x, y, degrees, scale) {
-    return `translate(${px(x - CARD.width / 2)}, ${px(y)}) rotate(${degrees.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
-}
+const MIXING = ['gather', 'split', 'weave', 'cut', 'join'];
+const HALF = DECK_COUNT / 2;
 
+const pose = ({ x, y, degrees = 0, scale }) => `translate(${px(x)}, ${px(y)}) rotate(${degrees.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
 const boxStyle = ({ x, y, width, height }) => ({ left: px(x), top: px(y), width: px(width), height: px(height) });
+const slotBox = ({ x, y, width, height }) => boxStyle({ x: x - width / 2, y: y - height / 2, width, height });
 
-/** Where everything goes on each desk with each number of cards, as CSS. */
-function cssPlaces(layout) {
-    return {
-        fan: INDEXES.map((index) => {
-            const { x, y } = layout.fanTop(index);
-            return place(x, y, -layout.fanAngle(index), layout.fanScale);
-        }),
-        slots: layout.slots.map(({ x, y }) => place(x, y - layout.slot.height / 2, 0, layout.slotScale)),
-        marks: layout.slots.map(({ x, y }) => boxStyle({ ...layout.slot, x: x - layout.slot.width / 2, y: y - layout.slot.height / 2 })),
-        fanBox: boxStyle(layout.fanBox),
-        slotBoxes: layout.slotBoxes.map(boxStyle),
-        table: { top: px(layout.top), width: px(STAGE_WIDTH), height: px(layout.height), '--zoom': layout.zoom, '--eye': layout.eye.toFixed(3), '--lift': (16 / layout.fanScale).toFixed(3) },
-    };
-}
-const PLACES = Object.fromEntries(Object.entries(LAYOUTS).map(([shape, spreads]) => [shape, Object.fromEntries(Object.entries(spreads).map(([count, layout]) => [count, cssPlaces(layout)]))]));
-
-/** The squared deck, drawn as three layers of cards. It rests at full size and riffles at the fan's. */
-function deckPlace({ deck, fanCard, fanScale }, index, motion) {
-    if (motion === 'deck') {
-        const under = 2 * (2 - Math.floor((index * 3) / DECK_COUNT));
-        return place(deck.x + under, deck.y - CARD.height / 2 + under, 0, 1);
+/** Where a card of the squared deck is as it is shuffled: parted in two, or with its top half cut. */
+function deckPose(layout, index, motion) {
+    const side = index < HALF ? -1 : 1;
+    if (motion === 'split') {
+        return layout.inDeck(index, { x: side * layout.split, degrees: side * 9 });
     }
-    const side = motion === 'split' ? (index % 2 ? 1 : -1) : 0;
-    return place(deck.x + side * 26, deck.y - fanCard.height / 2, side * 8, fanScale);
+    if (motion === 'cut' && side === 1) {
+        return layout.inDeck(index, { x: layout.split, y: layout.split * -0.2, degrees: 7 });
+    }
+    return layout.inDeck(index);
 }
+
+/** Milliseconds a card waits: the fan opens from the left, and the halves riffle in one card from each at a time. */
+function delayOf(index, motion) {
+    return { open: index * 7, gather: Math.abs(index - HALF) * 3, weave: (index % HALF) * 13 + (index < HALF ? 0 : 6) }[motion] ?? 0;
+}
+
+const soft = (t) => t * t * (3 - 2 * t);
+const mix = (from, to, t) => ({
+    x: from.x + (to.x - from.x) * t,
+    y: from.y + (to.y - from.y) * t,
+    degrees: (from.degrees ?? 0) + ((to.degrees ?? 0) - (from.degrees ?? 0)) * t,
+    scale: from.scale + (to.scale - from.scale) * t,
+});
 
 // Gold specks rising in the lamp light, placed as the app's `TableDust` does.
 const DUST = Array.from({ length: 14 }, (_, index) => {
@@ -84,6 +88,9 @@ const DUST = Array.from({ length: 14 }, (_, index) => {
     };
 });
 
+// The stars thrown out as a card lands.
+const SPARKS = Array.from({ length: 9 }, (_, index) => ({ '--turn': `${index * 40}deg`, '--spark': ['#ffd45e', '#9ee493', '#b9acf5', '#ff9470'][index % 4] }));
+
 /**
  * The Tarot Desk page (/tarot-desk/): the app's reading room in the browser. A 78-card fan on the
  * table, one to seven cards (Desk settings) drawn, turned and read. The reading is the AI's
@@ -94,7 +101,9 @@ export default function TarotDesk() {
     const [data, setData] = useState(null);
     const [failed, setFailed] = useState(false);
     const [stage, setStage] = useState('choose'); // choose → drawing → turning → speaking → reading
-    const [motion, setMotion] = useState('deck'); // deck, open, fan, gather, split, join
+    const [motion, setMotion] = useState('deck'); // deck, open, fan, then a shuffle's gather, split, weave, cut, join
+    const [isLaptop, setIsLaptop] = useState(false); // the prerendered page can't know
+    const [landing, setLanding] = useState(null); // the place a card is flying to: { slot, id }
     const [topic, setTopic] = useState('general');
     const [question, setQuestion] = useState('');
     const [drawn, setDrawn] = useState(EMPTY); // the fan index lying in each place
@@ -122,7 +131,6 @@ export default function TarotDesk() {
     const liftedRef = useRef(null);
     const pressedRef = useRef(false);
     const runRef = useRef(0);
-    const stageRef = useRef(null);
     const lumiRef = useRef(null);
     const dozeRef = useRef(0);
     const formRef = useRef(null);
@@ -152,6 +160,15 @@ export default function TarotDesk() {
     }, []);
 
     useEffect(() => setStyle(savedStyle()), []);
+
+    useEffect(() => {
+        const wide = window.matchMedia(LAPTOP);
+        const check = () => setIsLaptop(wide.matches);
+        check();
+        wide.addEventListener('change', check);
+
+        return () => wide.removeEventListener('change', check);
+    }, []);
 
     useEffect(() => {
         setSoundOn(savedSound());
@@ -259,6 +276,7 @@ export default function TarotDesk() {
             return;
         }
         orderRef.current = dealDeck(data.deck);
+        setLanding(null);
         updateDrawn(Array(count).fill(null));
         goTo('drawing');
         const times = reducedMotion() ? REDUCED_TIMES : TIMES;
@@ -269,8 +287,9 @@ export default function TarotDesk() {
         ]);
     };
 
-    const layout = LAYOUTS[style.shape][count];
-    const places = PLACES[style.shape][count];
+    const layout = LAYOUTS[isLaptop ? 'laptop' : 'phone'][style.shape][count];
+    const slots = turned ? layout.shown : layout.draw;
+    const seats = useMemo(() => seatsOf(new Set(drawn.filter((index) => index !== null))), [drawn]);
     const look = lookOf(style.look);
     const vars = useMemo(() => styleVars(lookOf(style.look)), [style.look]);
     const light = roomLight(style.room, now);
@@ -295,13 +314,10 @@ export default function TarotDesk() {
             }
             const orbit = 1 - (1 - Math.min((time - LINK) / TO_RING, 1)) ** 3;
             const turnedBy = Math.max(0, time - LINK - 0.7) * 40;
-            const scale = layout.slotScale * (1 - 0.26 * orbit);
             cards.forEach((card, slot) => {
                 const angle = ((-90 + (slot * 360) / cards.length + turnedBy) * Math.PI) / 180;
-                const from = layout.slots[slot];
-                const x = from.x + (layout.center.x + layout.ring * Math.cos(angle) - from.x) * orbit;
-                const y = from.y + (layout.center.y + layout.ring * Math.sin(angle) - from.y) * orbit;
-                card.style.transform = place(x, y - (CARD.height * scale) / 2, 0, scale);
+                const { y, radius, scale } = layout.ring;
+                card.style.transform = pose(mix(layout.shown[slot], { x: radius * Math.cos(angle), y: y + radius * Math.sin(angle), scale }, orbit));
             });
         };
         frame = requestAnimationFrame(step);
@@ -309,20 +325,57 @@ export default function TarotDesk() {
         return () => cancelAnimationFrame(frame);
     }, [stage, layout]);
 
-    const canDraw = stage === 'drawing' && motion === 'fan' && !waiting;
+    const canDraw = stage === 'drawing' && motion === 'fan' && !waiting && returning === null;
+
+    const hop = () =>
+        lumiRef.current
+            ?.querySelector('img')
+            .animate([{ transform: 'none' }, { transform: 'scale(1.1, 0.88)' }, { transform: 'translateY(-8%)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+
+    /** The card rises from the fan, grows toward the visitor and lands in its place. */
+    const flyTo = (index, slot) => {
+        if (reducedMotion()) {
+            return;
+        }
+        const from = layout.fanned(seats[index], { lifted: liftedRef.current === index ? layout.lift : 0 });
+        const to = layout.draw[slot];
+        const near = mix(from, to, 0.72);
+        cardRefs.current[index].animate([{ transform: pose(from) }, { transform: pose({ ...near, y: near.y - to.height * 0.16, scale: to.scale * 1.18 }), offset: 0.6 }, { transform: pose(to) }], {
+            duration: TIMES.fly,
+            easing: 'cubic-bezier(0.3, 0.8, 0.4, 1)',
+        });
+        setLanding({ slot, id: index });
+        hop();
+    };
+
+    /** The card flies up under its own place in the fan, the others lean away, and it slides in. */
+    const flyHome = (index, slot) => {
+        const from = layout.draw[slot];
+        const seat = seatsOf(new Set(drawnRef.current.filter((item) => item !== null)))[index];
+        const end = layout.fanned(seat);
+        const under = layout.fanned(seat, { lifted: layout.home });
+        const steps = Array.from({ length: 21 }, (_, step) => {
+            const t = soft(step / 20);
+            const at = mix(from, under, t);
+            return { offset: (0.6 * step) / 20, zIndex: 3, transform: pose({ ...at, y: at.y - Math.sin(Math.PI * t) * from.height * 0.12 }) };
+        });
+        cardRefs.current[index].animate([...steps, { offset: 0.61, zIndex: 0, transform: pose(under) }, { offset: 1, zIndex: 0, transform: pose(end) }], { duration: TIMES.home });
+        hop();
+    };
 
     const draw = (index) => {
         const slot = drawnRef.current.indexOf(null);
         if (!canDraw || slot === -1 || index === null) {
             return;
         }
+        flyTo(index, slot);
         lift(null);
         setReturning(null);
         const next = drawnRef.current.map((item, at) => (at === slot ? index : item));
         updateDrawn(next);
         play('slide');
         // Set down as the flight ends, unless it was put straight back.
-        window.setTimeout(() => drawnRef.current[slot] === index && play('tap'), reducedMotion() ? 180 : 360);
+        window.setTimeout(() => drawnRef.current[slot] === index && play('tap'), reducedMotion() ? 180 : 560);
         if (!next.includes(null)) {
             // Have the art ready for the turn. These images never join the page.
             next.forEach((item) => {
@@ -339,8 +392,16 @@ export default function TarotDesk() {
         }
         stir();
         play('slide', 0.55);
-        setReturning(drawnRef.current[slot]);
+        const index = drawnRef.current[slot];
         updateDrawn(drawnRef.current.map((item, at) => (at === slot ? null : item)));
+        setLanding(null);
+        if (!reducedMotion()) {
+            flyHome(index, slot);
+            sequence([
+                [() => setReturning(index), TIMES.home],
+                [() => setReturning(null), 0],
+            ]);
+        }
         fanRef.current?.focus({ preventScroll: true });
     };
 
@@ -353,12 +414,35 @@ export default function TarotDesk() {
         rest.forEach((index, at) => {
             orderRef.current[index] = cards[at];
         });
-        const times = reducedMotion() ? REDUCED_TIMES : TIMES;
+        setLanding(null);
+        if (reducedMotion()) {
+            sequence([
+                [openFan, REDUCED_TIMES.open],
+                [() => setMotion('fan'), 0],
+            ]);
+            return;
+        }
+        // Two riffles and a cut, then the fan opens again.
         const riffle = [
-            [() => setMotion('split'), times.riffle],
-            [() => setMotion('join'), times.riffle],
+            [
+                () => {
+                    play('riffle');
+                    setMotion('split');
+                },
+                TIMES.split,
+            ],
+            [() => setMotion('weave'), TIMES.weave],
         ];
-        sequence([[() => setMotion('gather'), times.gather], ...(times.riffle ? [[() => play('riffle'), 0], ...riffle, ...riffle] : []), [openFan, times.open], [() => setMotion('fan'), 0]]);
+        hop();
+        sequence([
+            [() => setMotion('gather'), TIMES.gather],
+            ...riffle,
+            ...riffle,
+            [() => setMotion('cut'), TIMES.cut],
+            [() => setMotion('join'), TIMES.join],
+            [openFan, TIMES.open],
+            [() => setMotion('fan'), 0],
+        ]);
     };
 
     const turn = async () => {
@@ -455,12 +539,14 @@ export default function TarotDesk() {
     };
 
     const indexAt = (event) => {
-        const box = stageRef.current.getBoundingClientRect();
-        const scale = box.width / STAGE_WIDTH;
-        const point = layout.unleaned({ x: (event.clientX - box.left) / scale, y: (event.clientY - box.top) / scale - layout.top });
-        return { onFan: layout.isOnFan(point), index: layout.fanIndexAt(point, new Set(drawnRef.current)) };
+        const box = fanRef.current.getBoundingClientRect();
+        const { fanBox } = layout;
+        const unit = box.width / fanBox.width;
+        const point = { x: (event.clientX - box.left) / unit + fanBox.x, y: (event.clientY - box.top) / unit + fanBox.y };
+        return { onFan: layout.isOnFan(point), index: layout.fanIndexAt(point, new Set(drawnRef.current), seats) };
     };
-    const isFull = !drawn.includes(null);
+    const isFull = stage !== 'choose' && !drawn.includes(null);
+    const isChoosing = stage === 'choose' && Boolean(data) && !readToday;
 
     const onPointerDown = (event) => {
         if (event.button !== 0) {
@@ -507,17 +593,14 @@ export default function TarotDesk() {
     const written = ai?.state === 'done' ? ai.reading : null;
     // The prepared reading is in Burmese only; the AI's is in the language it was asked in.
     const reading = written ? { ...written, patterns: [] } : prepared && { ...prepared, lang: 'my' };
-    const isWriting = ai?.state === 'writing';
     const nameOf = ({ card, reversed }) => (reversed ? `${card.name} · ${text.reversed}` : card.name);
-    const left = drawn.filter((index) => index === null).length;
-    const gathered = !['open', 'fan'].includes(motion);
-    const disclaimer = copy.trust.items.find(({ icon }) => icon === 'info')?.body;
+    const isMixing = MIXING.includes(motion);
+    const disclaimer = copy.trust.items.find(({ sticker }) => sticker === 'crystal-ball')?.body;
 
     const cardStyle = (index) => {
         const slot = drawn.indexOf(index);
-        const transform = slot !== -1 ? places.slots[slot] : gathered ? deckPlace(layout, index, motion) : places.fan[index];
-        // The resting deck's three layers: the top two riffle apart as it lands.
-        return { transform, '--delay': `${index * 6}ms`, '--side': [0, -1, 1][Math.floor((index * 3) / DECK_COUNT)] };
+        const at = slot !== -1 ? slots[slot] : isMixing || motion === 'deck' ? deckPose(layout, index, motion) : layout.fanned(seats[index], { gap: returning === null ? null : seats[returning] });
+        return { transform: pose(at), '--delay': `${delayOf(index, motion)}ms` };
     };
 
     const download = (
@@ -532,20 +615,44 @@ export default function TarotDesk() {
         </div>
     );
 
-    const pose = ['gather', 'split', 'join'].includes(motion) || stage === 'speaking' ? 'calm' : { choose: 'wave', turning: 'gasp', drawing: dozing ? 'asleep' : 'holding' }[stage];
     const topicName = data?.texts.topics.find(({ key }) => key === topic)?.[lang];
+    const mood = isMixing || stage === 'speaking' ? 'calm' : stage === 'drawing' ? (isFull ? 'calm' : dozing ? 'asleep' : 'holding') : stage === 'turning' && !canRead ? 'gasp' : 'wave';
+    const next = drawn.indexOf(null); // the place the next card goes to
 
-    let hint = '';
-    if (stage === 'drawing') {
-        hint = left > 0 ? text.hint.replace('{n}', numeral(left, lang)) : text.putBackHint;
-    } else if (stage === 'turning' && turned) {
-        hint = turned.map((item, slot) => `${placeNames[slot]}: ${nameOf(item)}`).join(', ');
-    } else if (stage === 'speaking') {
-        hint = text.status[status];
-    }
+    // What Lumi says: a line and a smaller one under it.
+    const saying = () => {
+        if (failed) {
+            return [text.failed];
+        }
+        if (!data) {
+            return [text.loading];
+        }
+        if (stage === 'choose') {
+            return readToday ? [text.usedTitle] : [text.ask, text.askSub];
+        }
+        if (stage === 'drawing') {
+            if (isMixing) {
+                return [text.loading];
+            }
+            const key = SPREADS[count][next];
+            return isFull ? [text.turnNow, text.putBackHint] : [text.pick.replace('{place}', text.pickFor?.[key] ?? text.places[key]), text.pickSub[isLaptop ? 'laptop' : 'phone']];
+        }
+        return stage === 'speaking' ? [text.status[status]] : canRead ? [text.ready, isLaptop ? `${text.readySub} ${text.closerHint}` : text.readySub] : [text.turnNow];
+    };
+    const [say, sayMore] = saying();
+    // Five or seven places have no room for their names on a phone; Lumi says each one.
+    const markOf = (slot) => (count > 3 && !isLaptop ? numeral(slot + 1, lang) : placeNames[slot]);
 
     return (
-        <div className="desk on-plum" data-stage={stage} style={vars}>
+        <div
+            className="desk on-plum"
+            data-stage={stage}
+            data-shape={style.shape}
+            style={vars}
+            // The fan takes focus for the next key press. Safari would ring it even for someone using a pointer.
+            onPointerDownCapture={(event) => event.currentTarget.setAttribute('data-pointer', '')}
+            onKeyDownCapture={(event) => event.currentTarget.removeAttribute('data-pointer')}
+        >
             <DeskRoom look={look} light={light} lamps={(glow.left + glow.right) / 2} />
             <header className="desk-header">
                 <a className="desk-home" href={copy.meta.path} aria-label={text.home}>
@@ -590,16 +697,26 @@ export default function TarotDesk() {
                 <p className="visually-hidden">{text.intro}</p>
 
                 {stage !== 'reading' && (
-                    <div className="desk-stage" style={{ '--shape': (STAGE_WIDTH / layout.stageHeight).toFixed(4) }}>
-                        <div className="desk-scene" ref={stageRef}>
-                            <div className="desk-logo" aria-hidden="true" />
+                    <div className="desk-play">
+                        <div className="desk-says" aria-live="polite">
+                            <p>
+                                <strong>
+                                    <Phrase text={say} />
+                                </strong>
+                                {sayMore && (
+                                    <span>
+                                        <Phrase text={sayMore} />
+                                    </span>
+                                )}
+                            </p>
+                        </div>
+                        <div className="desk-scene">
                             {SIDES.map((side) => (
                                 <DeskLamp
                                     key={side}
                                     side={side}
                                     on={lamps[side]}
                                     glow={glow[side]}
-                                    look={look}
                                     label={text.lamps[side]}
                                     onToggle={() => {
                                         play('switch');
@@ -607,52 +724,8 @@ export default function TarotDesk() {
                                     }}
                                 />
                             ))}
-                            <DeskLumi pose={pose} shuffling={['gather', 'split', 'join'].includes(motion)} nodeRef={lumiRef} />
-                            <div className="desk-table" style={places.table} data-motion={motion} aria-hidden="true">
-                                <DeskCloth shape={style.shape} look={look} height={layout.height} glow={glow} day={light.day} />
-                                {stage === 'drawing' &&
-                                    places.marks.map((mark, slot) => (
-                                        <div key={slot} className="desk-slot" style={mark}>
-                                            <span className="desk-slot-name">{placeNames[slot]}</span>
-                                        </div>
-                                    ))}
-                                {stage === 'speaking' && (
-                                    <>
-                                        <svg className="desk-link" viewBox={`0 0 ${STAGE_WIDTH} ${layout.height}`}>
-                                            <path pathLength="1" d={`M${layout.slots.map(({ x, y }) => `${x} ${y}`).join('L')}`} />
-                                        </svg>
-                                        <span className="desk-light" style={{ left: px(layout.center.x - 48), top: px(layout.center.y - 48) }} />
-                                    </>
-                                )}
-                                {INDEXES.map((index) => {
-                                    const slot = drawn.indexOf(index);
-                                    const face = slot === -1 ? null : turned?.[slot];
-                                    const className = ['desk-card', slot !== -1 && 'is-laid', returning === index && 'is-returning', face && 'is-turned'].filter(Boolean).join(' ');
-                                    return (
-                                        <div
-                                            key={index}
-                                            ref={(node) => {
-                                                cardRefs.current[index] = node;
-                                            }}
-                                            className={className}
-                                            style={cardStyle(index)}
-                                        >
-                                            {slot === -1 ? (
-                                                <div className="desk-back" />
-                                            ) : (
-                                                <div className="desk-card-inner" style={{ '--turn-delay': `${slot * 160}ms`, '--glow-delay': `${slot * 200}ms` }}>
-                                                    <div className="desk-back" />
-                                                    {face && (
-                                                        <div className="desk-front">
-                                                            <img className={face.reversed ? 'is-reversed' : undefined} src={artUrl(face.card)} alt="" width="280" height="480" />
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
-                                        </div>
-                                    );
-                                })}
-                            </div>
+                            <DeskLumi pose={mood} shuffling={isMixing} nodeRef={lumiRef} />
+                            <DeskTable glow={glow} day={light.day} />
                             {stage === 'choose' && (
                                 <div className="desk-dust" aria-hidden="true">
                                     {DUST.map((style, index) => (
@@ -660,85 +733,229 @@ export default function TarotDesk() {
                                     ))}
                                 </div>
                             )}
+                            {isChoosing && (
+                                <fieldset className="desk-topics">
+                                    <legend className="visually-hidden">{text.topic}</legend>
+                                    {data.texts.topics.map((item) => (
+                                        <label key={item.key} className="desk-topic">
+                                            <input type="radio" form="desk-form" name="desk-topic" value={item.key} checked={topic === item.key} onChange={() => setTopic(item.key)} />
+                                            <span>
+                                                <Sticker name={TOPIC_STICKERS[item.key]} />
+                                                {item[lang]}
+                                            </span>
+                                        </label>
+                                    ))}
+                                </fieldset>
+                            )}
 
-                            {stage === 'turning' &&
-                                canRead &&
-                                turned?.map((item, slot) => (
-                                    <button
-                                        key={slot}
-                                        type="button"
-                                        className="desk-card-button"
-                                        style={places.slotBoxes[slot]}
-                                        aria-label={`${text.lookCloser}: ${placeNames[slot]}, ${nameOf(item)}`}
-                                        onClick={() => lookCloser(slot)}
-                                    />
-                                ))}
-
-                            {stage === 'drawing' && (
-                                <>
-                                    <button
-                                        ref={fanRef}
-                                        type="button"
-                                        className="desk-fan-layer"
-                                        style={places.fanBox}
-                                        aria-label={text.drawOne}
-                                        aria-disabled={!canDraw || isFull}
-                                        onPointerDown={onPointerDown}
-                                        onPointerMove={onPointerMove}
-                                        onPointerUp={onPointerUp}
-                                        onPointerCancel={onPointerCancel}
-                                        onPointerLeave={onPointerLeave}
-                                        onClick={onFanClick}
-                                    />
-                                    {drawn.map(
-                                        (index, slot) =>
-                                            index !== null && (
-                                                <button
-                                                    key={slot}
-                                                    type="button"
-                                                    className="desk-card-button"
-                                                    style={places.slotBoxes[slot]}
-                                                    aria-label={`${text.putBack}: ${placeNames[slot]}`}
-                                                    onClick={() => putBack(slot)}
-                                                />
-                                            ),
+                            {stage !== 'choose' && (
+                                <div
+                                    className="desk-cards"
+                                    data-motion={motion}
+                                    data-keeps-fan={layout.keepsFan || undefined}
+                                    style={{ '--card-w': px(layout.card.width), '--card-h': px(layout.card.height), '--lift': px(layout.lift / layout.fanned(0).scale) }}
+                                >
+                                    {stage === 'drawing' &&
+                                        slots.map((slot, at) => (
+                                            <div key={at} className={`desk-slot${count > 3 ? ' is-short' : ''}${at === next && !isMixing ? ' is-next' : ''}`} style={slotBox(slot)} aria-hidden="true">
+                                                {markOf(at)}
+                                            </div>
+                                        ))}
+                                    {stage === 'speaking' && (
+                                        <>
+                                            <svg className="desk-link" viewBox="0 0 100 100" style={{ width: px(100), height: px(100) }} aria-hidden="true">
+                                                <path pathLength="1" d={`M${slots.map(({ x, y }) => `${x} ${y}`).join('L')}`} />
+                                            </svg>
+                                            <span className="desk-light" style={slotBox({ x: 0, y: layout.ring.y, width: layout.ring.width * 1.8, height: layout.ring.width * 1.8 })} />
+                                        </>
                                     )}
-                                </>
+                                    {INDEXES.map((index) => {
+                                        const slot = drawn.indexOf(index);
+                                        const face = slot === -1 ? null : turned?.[slot];
+                                        const className = ['desk-card', slot !== -1 && 'is-laid', returning === index && 'is-returning', face && 'is-turned'].filter(Boolean).join(' ');
+                                        return (
+                                            <div
+                                                key={index}
+                                                ref={(node) => {
+                                                    cardRefs.current[index] = node;
+                                                }}
+                                                className={className}
+                                                style={cardStyle(index)}
+                                                aria-hidden="true"
+                                            >
+                                                {slot === -1 ? (
+                                                    <div className="desk-back" />
+                                                ) : (
+                                                    <div className="desk-card-inner" style={{ '--turn-delay': `${slot * 160}ms`, '--glow-delay': `${slot * 200}ms` }}>
+                                                        <div className="desk-back" />
+                                                        {face && (
+                                                            <div className="desk-front">
+                                                                <img className={face.reversed ? 'is-reversed' : undefined} src={artUrl(face.card)} alt="" width="280" height="480" />
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                    {stage !== 'speaking' &&
+                                        drawn.map(
+                                            (index, at) =>
+                                                index !== null && (
+                                                    <p
+                                                        key={`${at}-${index}`}
+                                                        className={`desk-name${count > 3 ? ' is-short' : ''}`}
+                                                        style={{
+                                                            left: px(slots[at].x - slots[at].pitch / 2),
+                                                            top: px(slots[at].y + slots[at].height / 2),
+                                                            width: px(slots[at].pitch || slots[at].width * 2),
+                                                        }}
+                                                        aria-hidden="true"
+                                                    >
+                                                        <i>{markOf(at)}</i>
+                                                        {/* Five or seven names are too long to show; the close-up and the reading name each card. */}
+                                                        {canRead && count <= 3 && (
+                                                            <>
+                                                                <b>{turned[at].card.name}</b>
+                                                                {turned[at].reversed && <small>{text.reversed}</small>}
+                                                            </>
+                                                        )}
+                                                    </p>
+                                                ),
+                                        )}
+                                    {landing && stage === 'drawing' && (
+                                        <span key={landing.id} className="desk-sparks" style={{ left: px(slots[landing.slot].x), top: px(slots[landing.slot].y) }} aria-hidden="true">
+                                            {SPARKS.map((style, index) => (
+                                                <i key={index} style={style} />
+                                            ))}
+                                        </span>
+                                    )}
+
+                                    {stage === 'turning' &&
+                                        canRead &&
+                                        turned?.map((item, slot) => (
+                                            <button
+                                                key={slot}
+                                                type="button"
+                                                className="desk-card-button"
+                                                style={slotBox(slots[slot])}
+                                                aria-label={`${text.lookCloser}: ${placeNames[slot]}, ${nameOf(item)}`}
+                                                onClick={() => lookCloser(slot)}
+                                            />
+                                        ))}
+
+                                    {stage === 'drawing' && (
+                                        <>
+                                            <button
+                                                ref={fanRef}
+                                                type="button"
+                                                className="desk-fan-layer"
+                                                style={boxStyle(layout.fanBox)}
+                                                aria-label={text.drawOne}
+                                                aria-disabled={!canDraw || isFull}
+                                                onPointerDown={onPointerDown}
+                                                onPointerMove={onPointerMove}
+                                                onPointerUp={onPointerUp}
+                                                onPointerCancel={onPointerCancel}
+                                                onPointerLeave={onPointerLeave}
+                                                onClick={onFanClick}
+                                            />
+                                            {drawn.map(
+                                                (index, slot) =>
+                                                    index !== null && (
+                                                        <button
+                                                            key={slot}
+                                                            type="button"
+                                                            className="desk-card-button"
+                                                            style={slotBox(slots[slot])}
+                                                            aria-label={`${text.putBack}: ${placeNames[slot]}`}
+                                                            onClick={() => putBack(slot)}
+                                                        />
+                                                    ),
+                                            )}
+                                        </>
+                                    )}
+                                </div>
                             )}
                         </div>
-                    </div>
-                )}
 
-                {['drawing', 'turning', 'speaking'].includes(stage) && (
-                    <div className="desk-bar" ref={barRef} tabIndex={-1}>
-                        {/* Five or seven names are too long to show; the close-up and the reading name each card. */}
-                        <p className={stage === 'turning' && count > 3 ? 'visually-hidden' : 'desk-hint'} aria-live="polite">
-                            <Phrase text={hint} />
-                        </p>
-                        {stage === 'drawing' && (
-                            <div className="desk-actions">
-                                <button type="button" className="btn btn-ghost" onClick={shuffle} disabled={!canDraw}>
-                                    {text.shuffle}
+                        <div className="desk-controls">
+                            {failed ? (
+                                <button type="button" className="btn btn-ghost" onClick={load}>
+                                    {text.retry}
                                 </button>
-                                {isFull && (
-                                    <button type="button" className="btn btn-spring" onClick={turn} disabled={!canDraw}>
-                                        {text.turn}
+                            ) : stage === 'choose' && readToday ? (
+                                <div ref={formRef} tabIndex={-1} className="desk-used">
+                                    <p>
+                                        <Phrase text={text.usedBody} />
+                                    </p>
+                                    <DeskDownload />
+                                </div>
+                            ) : isChoosing ? (
+                                <form
+                                    ref={formRef}
+                                    id="desk-form"
+                                    tabIndex={-1}
+                                    className="desk-form"
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        if (HAS_AI) {
+                                            prepareAi().catch(() => {}); // asked again, and answered for, by askAi
+                                        }
+                                        start();
+                                    }}
+                                >
+                                    <label className="desk-question">
+                                        <span className="visually-hidden">{text.placeholder}</span>
+                                        <input type="text" maxLength={120} value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={text.placeholder} autoComplete="off" />
+                                    </label>
+                                    <button type="submit" className="btn btn-spring">
+                                        {text.draw.replace('{n}', numeral(count, lang))}
                                     </button>
-                                )}
-                            </div>
-                        )}
-                        {stage === 'turning' && canRead && (
-                            <p className="desk-note">
-                                <Phrase text={text.closerHint} />
-                            </p>
-                        )}
-                        {stage === 'turning' && canRead && (
-                            <div className="desk-actions">
-                                <button type="button" className="btn btn-spring" onClick={read}>
-                                    {text.read}
-                                </button>
-                            </div>
-                        )}
+                                    <p className="desk-daily">
+                                        <Phrase text={text.daily} />
+                                    </p>
+                                </form>
+                            ) : (
+                                <div ref={barRef} tabIndex={-1} className="desk-bar">
+                                    {stage === 'drawing' && (
+                                        <div className="desk-actions">
+                                            {isFull ? (
+                                                <button type="button" className="btn btn-spring is-big" onClick={turn} disabled={!canDraw}>
+                                                    {text.turn}
+                                                </button>
+                                            ) : (
+                                                <>
+                                                    <button type="button" className="btn desk-shuffle" onClick={shuffle} disabled={!canDraw}>
+                                                        {text.shuffle}
+                                                    </button>
+                                                    <button type="button" className="btn btn-spring" onClick={drawAny} disabled={!canDraw}>
+                                                        {text.pickForMe}
+                                                    </button>
+                                                </>
+                                            )}
+                                        </div>
+                                    )}
+                                    {stage === 'turning' && turned && (
+                                        <p className="visually-hidden" aria-live="polite">
+                                            {turned.map((item, slot) => `${placeNames[slot]}: ${nameOf(item)}`).join(', ')}
+                                        </p>
+                                    )}
+                                    {stage === 'turning' && canRead && (
+                                        <>
+                                            <div className="desk-actions">
+                                                <button type="button" className="btn btn-spring is-big" onClick={read}>
+                                                    {text.read}
+                                                </button>
+                                            </div>
+                                            <p className="desk-note">
+                                                <Phrase text={text.closerHint} />
+                                            </p>
+                                        </>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 )}
 
@@ -746,178 +963,32 @@ export default function TarotDesk() {
                 {HAS_AI && <div ref={botCheckRef} className="desk-check" />}
 
                 <div className="desk-panel">
-                    {failed ? (
-                        <div role="alert">
-                            <p>
-                                <Phrase text={text.failed} />
-                            </p>
-                            <button type="button" className="btn btn-ghost" onClick={load}>
-                                {text.retry}
-                            </button>
-                        </div>
-                    ) : !data ? (
-                        <p>
-                            <Phrase text={text.loading} />
-                        </p>
-                    ) : stage === 'choose' && readToday ? (
-                        <div ref={formRef} tabIndex={-1}>
-                            {download}
-                        </div>
-                    ) : stage === 'choose' ? (
-                        <form
-                            ref={formRef}
-                            tabIndex={-1}
-                            className="desk-form"
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                if (HAS_AI) {
-                                    prepareAi().catch(() => {}); // asked again, and answered for, by askAi
-                                }
-                                start();
-                            }}
+                    {stage === 'reading' && reading ? (
+                        <DeskReadingPanel
+                            nodeRef={readingRef}
+                            turned={turned}
+                            reading={reading}
+                            written={Boolean(written)}
+                            state={ai?.state}
+                            question={question.trim()}
+                            text={text}
+                            places={placeNames}
+                            artUrl={artUrl}
+                            lang={lang}
+                            disclaimer={disclaimer}
+                            onSkip={stopWaiting}
                         >
-                            <fieldset className="desk-topics">
-                                <legend className="visually-hidden">{text.topic}</legend>
-                                {data.texts.topics.map((item) => (
-                                    <label key={item.key} className="desk-topic">
-                                        <input type="radio" name="desk-topic" value={item.key} checked={topic === item.key} onChange={() => setTopic(item.key)} />
-                                        <span>{item[lang]}</span>
-                                    </label>
-                                ))}
-                            </fieldset>
-                            <label className="desk-question">
-                                <span className="visually-hidden">{text.placeholder}</span>
-                                <input type="text" maxLength={120} value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={text.placeholder} autoComplete="off" />
-                            </label>
-                            <p className="desk-daily">
-                                <Phrase text={text.daily} />
-                            </p>
-                            <button type="submit" className="btn btn-spring">
-                                {text.draw.replace('{n}', numeral(count, lang))}
-                            </button>
-                        </form>
-                    ) : stage === 'reading' && reading ? (
-                        <div ref={readingRef} tabIndex={-1} className="desk-reading">
-                            <div className="desk-row" aria-hidden="true">
-                                {turned.map((item, slot) => (
-                                    <img
-                                        key={item.card.id}
-                                        className={item.reversed ? 'is-reversed' : undefined}
-                                        src={artUrl(item.card)}
-                                        alt=""
-                                        width="280"
-                                        height="480"
-                                        style={{ animationDelay: `${250 + slot * 70}ms` }}
-                                    />
-                                ))}
-                            </div>
-                            {question.trim() && (
-                                <p className="desk-asked">
-                                    {text.youAsked}: “{question.trim()}”
-                                </p>
-                            )}
-                            {/* Always here, so a screen reader hears it change. */}
-                            <div role="status">
-                                {isWriting && (
-                                    <p className="desk-writing">
-                                        <Phrase text={text.aiWriting} />
-                                    </p>
-                                )}
-                                {ai?.state === 'failed' && (
-                                    <p className="desk-note">
-                                        <Phrase text={text.aiFailed} />
-                                    </p>
-                                )}
-                                {written && (
-                                    <p className="desk-note">
-                                        <Phrase text={text.aiBy} />
-                                    </p>
-                                )}
-                            </div>
-                            {isWriting && (
-                                <div className="desk-actions">
-                                    <button type="button" className="btn btn-ghost" onClick={stopWaiting}>
-                                        {text.aiSkip}
+                            {readToday ? (
+                                download
+                            ) : (
+                                <div className="desk-download">
+                                    <button type="button" className="btn btn-spring" onClick={again}>
+                                        {text.again}
                                     </button>
+                                    <DeskDownload />
                                 </div>
                             )}
-                            {!isWriting && (
-                                <>
-                                    {!written && text.answerNote && (
-                                        <p className="desk-note">
-                                            <Phrase text={text.answerNote} />
-                                        </p>
-                                    )}
-                                    <h3 className="desk-headline" lang={reading.lang} aria-live="polite">
-                                        <Phrase text={reading.headline} />
-                                    </h3>
-                                    {reading.patterns.length > 0 && (
-                                        <>
-                                            <ul className="desk-chips">
-                                                {reading.patterns.map(({ key, chip }) => (
-                                                    <li key={key}>{chip}</li>
-                                                ))}
-                                            </ul>
-                                            {reading.patterns.map(({ key, line }) => (
-                                                <p key={key} className="desk-line" lang="my">
-                                                    <Phrase text={line} />
-                                                </p>
-                                            ))}
-                                        </>
-                                    )}
-                                    {/* The answer first, then the cards behind it. */}
-                                    {written &&
-                                        ['overall', 'advice'].map(
-                                            (part) =>
-                                                reading[part] && (
-                                                    <div key={part}>
-                                                        <h4 className="desk-each">
-                                                            <Phrase text={text[part]} />
-                                                        </h4>
-                                                        <p className="desk-line" lang={reading.lang}>
-                                                            <Phrase text={reading[part]} />
-                                                        </p>
-                                                    </div>
-                                                ),
-                                        )}
-                                    <h4 className="desk-each">
-                                        <Phrase text={text.eachCard} />
-                                    </h4>
-                                    <ol className="desk-cards">
-                                        {turned.map((item, slot) => (
-                                            <li key={item.card.id}>
-                                                <img className={item.reversed ? 'is-reversed' : undefined} src={artUrl(item.card)} alt="" width="280" height="480" />
-                                                <div>
-                                                    <span className="desk-place">{placeNames[slot]}</span>
-                                                    <strong>{nameOf(item)}</strong>
-                                                    {lang === 'en' && <span className="desk-keywords">{item.card.keywords.join(' · ')}</span>}
-                                                    <p className="desk-line" lang={reading.lang}>
-                                                        <Phrase text={reading.cards[slot]} />
-                                                    </p>
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ol>
-                                    <p className="desk-note">
-                                        <Phrase text={disclaimer} />
-                                    </p>
-                                    {readToday ? (
-                                        download
-                                    ) : (
-                                        <>
-                                            <div className="desk-actions">
-                                                <button type="button" className="btn btn-spring" onClick={again}>
-                                                    {text.again}
-                                                </button>
-                                            </div>
-                                            <div className="desk-download">
-                                                <DeskDownload />
-                                            </div>
-                                        </>
-                                    )}
-                                </>
-                            )}
-                        </div>
+                        </DeskReadingPanel>
                     ) : null}
                 </div>
             </main>
