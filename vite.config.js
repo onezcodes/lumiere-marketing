@@ -83,6 +83,8 @@ function launchListDev() {
 // https://vite.dev/config/
 export default defineConfig(({ isSsrBuild }) => ({
     plugins: [react(), launchListDev(), deskDev()],
+    // The footer starts with the year the page was built in (Footer.jsx).
+    define: { 'import.meta.env.BUILD_YEAR': JSON.stringify(new Date().getFullYear()) },
     // The server build (--ssr) names its own entry.
     build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', 'tarot-desk/index.html'] } },
 }))

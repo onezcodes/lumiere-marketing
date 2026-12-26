@@ -3,6 +3,7 @@ import { useLanguage } from '../i18n';
 import Phrase from './Phrase';
 import Icon from './Icon';
 import PhoneFrame from './PhoneFrame';
+import Mascot from './Mascot';
 
 /**
  * The walkthrough: a numbered list of steps beside one phone on wide screens; on phones the
@@ -141,6 +142,8 @@ export default function AppGuide() {
                         <div id="guide-panel" role="tabpanel" aria-labelledby={`guide-tab-${active}`} className="guide-stage">
                             <span className="guide-stage-glow" aria-hidden="true" />
                             <PhoneFrame key={current.screen} screen={current.screen} alt={current.title} className="guide-phone" />
+                            <Mascot name="holding" spot="at-guide-foot" />
+                            <Mascot name="capricorn" spot="at-guide-side" />
                             <div className="guide-controls">
                                 <button type="button" className="icon-btn" onClick={() => go(active - 1)} disabled={active === 0}>
                                     <Icon name="arrowLeft" />
@@ -175,6 +178,7 @@ export default function AppGuide() {
                             {guide.items.map((item, index) => (
                                 <li key={item.screen} className="guide-card">
                                     <PhoneFrame screen={item.screen} alt={item.title} className="guide-card-phone" />
+                                    {index === 0 && <Mascot name="holding" spot="at-guide-card" />}
                                     <span className="guide-number">
                                         {guide.step} {index + 1} · <Phrase text={guide.chapters[item.chapter]} />
                                     </span>

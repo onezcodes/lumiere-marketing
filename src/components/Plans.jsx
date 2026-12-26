@@ -3,6 +3,7 @@ import AppStoreButton from './AppStoreButton';
 import Icon from './Icon';
 import Phrase from './Phrase';
 import PhoneFrame from './PhoneFrame';
+import Mascot from './Mascot';
 
 export default function Plans() {
     const { plans } = useLanguage().copy;
@@ -20,8 +21,10 @@ export default function Plans() {
                 </div>
                 <div className="plans-layout">
                     <div className="plans">
-                        {plans.items.map((plan) => (
+                        {plans.items.map((plan, index) => (
                             <article key={plan.name} className={`plan ${plan.featured ? 'plan-featured on-plum' : ''}`}>
+                                {/* Phones hide the picture beside the plans, so she moves to the first card. */}
+                                {index === 0 && <Mascot name="gasp" spot="at-first-plan" />}
                                 <div className="plan-head">
                                     <h3 className="plan-name">
                                         <Phrase text={plan.name} />
@@ -61,6 +64,7 @@ export default function Plans() {
                     </div>
                     <div className="plans-phone">
                         <PhoneFrame screen="welcome-plus" alt={plans.title} />
+                        <Mascot name="gasp" spot="at-plans-phone" />
                     </div>
                 </div>
                 <div className="plans-credits">

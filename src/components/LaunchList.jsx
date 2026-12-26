@@ -3,6 +3,7 @@ import { site } from '../content/site';
 import { useLanguage } from '../i18n';
 import { launchCalendar, launchPageUrl, notifyMailUrl, parseContact } from '../launch';
 import Icon from './Icon';
+import ShareButton from './ShareButton';
 
 const STORAGE_KEY = 'lumiere-launch-notified';
 const listeners = new Set();
@@ -24,24 +25,6 @@ function rememberNotified() {
     listeners.forEach((listener) => listener());
 }
 
-async function copyText(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch {
-        const area = document.createElement('textarea');
-        area.value = text;
-        area.setAttribute('readonly', '');
-        area.style.position = 'fixed';
-        area.style.left = '-9999px';
-        document.body.appendChild(area);
-        area.select();
-        const copied = document.execCommand('copy');
-        area.remove();
-        return copied;
-    }
-}
-
 export default function LaunchList() {
     const { copy, lang } = useLanguage();
     const { launch } = copy;
@@ -49,7 +32,6 @@ export default function LaunchList() {
     const [contact, setContact] = useState('');
     const [company, setCompany] = useState('');
     const [status, setStatus] = useState('idle');
-    const [shared, setShared] = useState(false);
     const [shareNote, setShareNote] = useState('');
 
     useEffect(() => {
@@ -58,12 +40,6 @@ export default function LaunchList() {
         listeners.add(onChange);
         return () => listeners.delete(onChange);
     }, []);
-
-    useEffect(() => {
-        if (!shared) return undefined;
-        const id = window.setTimeout(() => setShared(false), 2000);
-        return () => window.clearTimeout(id);
-    }, [shared]);
 
     function addToCalendar() {
         const page = launchPageUrl(lang);
@@ -79,25 +55,6 @@ export default function LaunchList() {
         link.download = 'lumiere-opens.ics';
         link.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    async function share() {
-        const page = launchPageUrl(lang);
-        const text = `${launch.shareText} ${page}`;
-        try {
-            if (navigator.share) {
-                await navigator.share({ title: 'Lumière', text: launch.shareText, url: page });
-                return;
-            }
-        } catch (error) {
-            if (error?.name === 'AbortError') return;
-        }
-        if (await copyText(text)) {
-            setShareNote('');
-            setShared(true);
-            return;
-        }
-        setShareNote(text);
     }
 
     async function submit(event) {
@@ -142,9 +99,7 @@ export default function LaunchList() {
                 <button type="button" className="countdown-tool" onClick={addToCalendar}>
                     <Icon name="calendar" size={16} /> {launch.calendar}
                 </button>
-                <button type="button" className="countdown-tool" onClick={share}>
-                    <Icon name="share" size={16} /> {shared ? launch.shared : launch.share}
-                </button>
+                <ShareButton text={launch.shareText} label={launch.share} onFallback={setShareNote} />
             </div>
             {shareNote && (
                 <p className="notify-note" role="status">
@@ -177,15 +132,7 @@ export default function LaunchList() {
                                 if (status === 'invalid' || status === 'failed') setStatus('idle');
                             }}
                         />
-                        <input
-                            className="visually-hidden"
-                            tabIndex={-1}
-                            autoComplete="off"
-                            name="company"
-                            value={company}
-                            aria-hidden="true"
-                            onChange={(event) => setCompany(event.target.value)}
-                        />
+                        <input className="visually-hidden" tabIndex={-1} autoComplete="off" name="company" value={company} aria-hidden="true" onChange={(event) => setCompany(event.target.value)} />
                         <button className="btn btn-spring" type="submit" disabled={status === 'sending'}>
                             {status === 'sending' ? launch.sending : launch.button}
                         </button>
@@ -196,8 +143,7 @@ export default function LaunchList() {
                         {status === 'mail' && launch.mail}
                         {(status === 'idle' || status === 'sending') && (
                             <>
-                                {launch.note}{' '}
-                                <a href={site.privacyUrl}>{copy.footer.privacy}</a>
+                                {launch.note} <a href={site.privacyUrl}>{copy.footer.privacy}</a>
                             </>
                         )}
                     </p>

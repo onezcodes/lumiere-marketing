@@ -12,7 +12,6 @@ export default function Header() {
     const links = [
         ['#features', copy.nav.features],
         ['#wallpapers', copy.nav.wallpapers],
-        [`${copy.meta.path}tarot-desk/`, copy.nav.tarot],
         ['#guide', copy.nav.guide],
         ['#readers', copy.nav.readers],
         ['#faq', copy.nav.faq],

@@ -1,11 +1,14 @@
-import { SIGNS, glyph } from '../data/zodiac';
+import { SIGNS } from '../data/zodiac';
 import { useLanguage } from '../i18n';
 import Phrase from './Phrase';
 import AppStoreButton from './AppStoreButton';
 import GooglePlayButton from './GooglePlayButton';
 import Icon from './Icon';
 import PhoneFrame from './PhoneFrame';
-import Countdown from './Countdown';
+import Countdown, { useLaunched } from './Countdown';
+import DailyTarot from './DailyTarot';
+import LaunchPanel from './LaunchPanel';
+import Mascot from './Mascot';
 import Starfield from './art/Starfield';
 import ZodiacWheel from './art/ZodiacWheel';
 
@@ -18,7 +21,7 @@ function SignMarquee() {
             <div className="marquee-track">
                 {items.map((sign, index) => (
                     <span key={`${sign.slug}-${index}`} className={`marquee-item element-${sign.element}`}>
-                        <span className="marquee-glyph">{glyph(sign)}</span>
+                        <Mascot name={sign.slug} small />
                         {lang === 'my' ? sign.my : sign.name}
                     </span>
                 ))}
@@ -30,12 +33,13 @@ function SignMarquee() {
 export default function Hero() {
     const { copy, lang } = useLanguage();
     const { hero } = copy;
+    const launched = useLaunched();
 
     return (
         <section id="top" className="hero on-plum">
             <div className="hero-aurora" aria-hidden="true" />
             <Starfield />
-            <div className="container hero-grid">
+            <div className="container hero-grid launch-first">
                 <div className="hero-copy">
                     <span className="hero-eyebrow">
                         <Icon name="sparkle" size={14} filled /> {hero.eyebrow}
@@ -46,14 +50,18 @@ export default function Hero() {
                     <p className="hero-subtitle">
                         <Phrase text={hero.subtitle} />
                     </p>
-                    <Countdown />
-                    <div className="hero-actions">
-                        <AppStoreButton variant="spring" />
-                        <GooglePlayButton />
-                        <a className="btn btn-ghost" href={`${copy.meta.path}tarot-desk/`}>
-                            <Icon name="cards" size={20} /> {copy.tarot.title}
-                        </a>
-                    </div>
+                    <DailyTarot />
+                    <Countdown live={<LaunchPanel />} />
+                    {/* Once open, the panel above has the store buttons. */}
+                    {!launched && (
+                        <div className="hero-actions">
+                            <AppStoreButton variant="spring" />
+                            <GooglePlayButton />
+                            <a className="btn btn-ghost" href={`${copy.meta.path}tarot-desk/`}>
+                                <Icon name="cards" size={20} /> {copy.tarot.title}
+                            </a>
+                        </div>
+                    )}
                     <ul className="hero-badges">
                         {hero.badges.map((badge) => (
                             <li key={badge}>
@@ -81,6 +89,8 @@ export default function Hero() {
                         <Icon name="compass" size={16} />
                         {hero.floats.mahabote}
                     </span>
+                    <Mascot name="libra" spot="at-hero-chip" eager />
+                    <Mascot name="wave" spot="at-hero-phone" eager />
                 </div>
             </div>
             <SignMarquee />

@@ -1,8 +1,20 @@
 import { useLanguage } from '../i18n';
 import Phrase from './Phrase';
 import Icon from './Icon';
+import Mascot from './Mascot';
 import PhoneFrame from './PhoneFrame';
 import Reveal from './Reveal';
+
+// Who stands beside each highlight's phone: Libra with the Libra reading, Cancer and Pisces with their match.
+const CAST = [
+    [['libra', 'at-phone-foot']],
+    [['holding', 'at-phone-foot']],
+    [
+        ['cancer', 'at-phone-side'],
+        ['pisces', 'at-phone-foot'],
+    ],
+    [['calm', 'at-single-phone-foot']],
+];
 
 export default function Highlights() {
     const { highlights } = useLanguage().copy;
@@ -33,11 +45,18 @@ export default function Highlights() {
                                 />
                                 {item.backScreen && <PhoneFrame screen={item.backScreen} alt="" className="highlight-phone-back" />}
                                 <PhoneFrame screen={item.screen} alt={item.title} className="highlight-phone-front" />
+                                {CAST[index]?.map(([name, spot]) => (
+                                    <Mascot key={name} name={name} spot={spot} />
+                                ))}
                             </div>
                             <div className="highlight-copy">
                                 <span className="chip">
                                     <Phrase text={item.tag} />
                                 </span>
+                                {/* Narrower screens have no room beside the picture, so they stand in the label's row. */}
+                                {CAST[index]?.map(([name], place, all) => (
+                                    <Mascot key={name} name={name} spot={place < all.length - 1 ? 'at-label-second' : 'at-label-end'} />
+                                ))}
                                 <h3 className="highlight-title">
                                     <Phrase text={item.title} />
                                 </h3>

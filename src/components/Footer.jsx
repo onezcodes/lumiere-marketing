@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import Phrase from './Phrase';
 import { site } from '../content/site';
 import { useLanguage } from '../i18n';
@@ -6,6 +7,10 @@ import { ThemeChoice } from './ThemeToggle';
 
 export default function Footer() {
     const { footer } = useLanguage().copy;
+    // Starts as the prerendered HTML has it: a different year here would make React redraw the whole page.
+    const [year, setYear] = useState(import.meta.env.BUILD_YEAR);
+
+    useEffect(() => setYear(new Date().getFullYear()), []);
 
     return (
         <footer className="footer on-plum">
@@ -29,7 +34,7 @@ export default function Footer() {
             <div className="container">
                 <div className="footer-bottom">
                     <span>
-                        © {new Date().getFullYear()} Lumière. {footer.rights}
+                        © {year} Lumière. {footer.rights}
                     </span>
                     <a href={site.poweredByUrl} target="_blank" rel="noreferrer" className="footer-powered">
                         <img src="/brand/powered-by-onezcodes-dark.webp" alt={footer.poweredBy} width="110" height="56" loading="lazy" decoding="async" />

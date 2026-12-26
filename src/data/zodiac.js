@@ -22,6 +22,12 @@ export const SIGNS = [
 /** Text presentation, so phones draw the glyph in the page's colour rather than as an emoji. */
 export const glyph = (sign) => `${sign.glyph}︎`;
 
+/** `23 Sep – 22 Oct`, the same in both languages. */
+export function signDates({ start, end }) {
+    const month = (value) => new Date(2000, value - 1, 1).toLocaleString('en', { month: 'short' });
+    return `${start[1]} ${month(start[0])} – ${end[1]} ${month(end[0])}`;
+}
+
 export function signFor(month, day) {
     return SIGNS.find(({ start, end }) => {
         if (start[0] === end[0]) {

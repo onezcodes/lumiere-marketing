@@ -1,16 +1,11 @@
 import { useMemo, useState } from 'react';
 import { DAYS, enemyOf, friendOf, mahaboteDay } from '../data/mahabote';
-import { ELEMENT_COLORS, glyph, signFor } from '../data/zodiac';
+import { ELEMENT_COLORS, signDates, signFor } from '../data/zodiac';
 import { useLanguage } from '../i18n';
 import BirthdayPicker from './BirthdayPicker';
 import Icon from './Icon';
 import Phrase from './Phrase';
-import ZodiacWheel from './art/ZodiacWheel';
-
-const range = (sign) => {
-    const month = (value) => new Date(2000, value - 1, 1).toLocaleString('en', { month: 'short' });
-    return `${sign.start[1]} ${month(sign.start[0])} – ${sign.end[1]} ${month(sign.end[0])}`;
-};
+import SpinWheel from './SpinWheel';
 
 /** Birthday in, sign and Mahabote birth day out — computed here, nothing is sent anywhere. */
 export default function SignFinder() {
@@ -31,20 +26,22 @@ export default function SignFinder() {
         return sign ? { sign, isWednesday: weekday === 'wednesday', mahabote } : null;
     }, [birthday, afternoon]);
 
+    // The wheel spins to the sign first; the cards fill in when it gets there.
+    const find = useMemo(() => {
+        const [, month, day] = birthday.split('-').map(Number);
+        const sign = birthday && signFor(month, day);
+        return sign ? { slug: sign.slug } : null;
+    }, [birthday]);
+    const [found, setFound] = useState(null);
+    const ready = result && found === find;
+
     const my = lang === 'my';
     const dayName = (key) => (my ? DAYS[key].my : DAYS[key].en);
 
     return (
         <section className="section finder" aria-labelledby="finder-title">
             <div className="container finder-inner">
-                <div className="finder-visual">
-                    <ZodiacWheel highlight={result?.sign.slug} />
-                    {result && (
-                        <span className="finder-glyph" style={{ '--element': ELEMENT_COLORS[result.sign.element] }} aria-hidden="true">
-                            {glyph(result.sign)}
-                        </span>
-                    )}
-                </div>
+                <SpinWheel find={find} onFound={setFound} />
                 <div className="finder-copy">
                     <span className="eyebrow">
                         <Phrase text={text.eyebrow} />
@@ -74,7 +71,7 @@ export default function SignFinder() {
                     </div>
 
                     <div className="finder-result" aria-live="polite">
-                        {result ? (
+                        {ready ? (
                             <>
                                 <div className="finder-card" style={{ '--element': ELEMENT_COLORS[result.sign.element] }}>
                                     <span className="finder-card-label">
@@ -85,7 +82,7 @@ export default function SignFinder() {
                                         <small>{my ? result.sign.name : result.sign.my}</small>
                                     </span>
                                     <span className="finder-card-meta">
-                                        {range(result.sign)} · {text.element}: {text.elements[result.sign.element]}
+                                        {signDates(result.sign)} · {text.element}: {text.elements[result.sign.element]}
                                     </span>
                                 </div>
                                 <div className="finder-card finder-card-dark">

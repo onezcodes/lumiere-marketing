@@ -1,6 +1,9 @@
 import { useLanguage } from '../i18n';
 import Phrase from './Phrase';
-import Icon from './Icon';
+import Mascot from './Mascot';
+import Sticker from './Sticker';
+
+const CAST = ['scorpio', 'cancer', 'calm'];
 
 export default function Trust() {
     const { trust } = useLanguage().copy;
@@ -17,11 +20,10 @@ export default function Trust() {
                     </h2>
                 </div>
                 <div className="trust">
-                    {trust.items.map((item) => (
+                    {trust.items.map((item, index) => (
                         <div key={item.title} className="trust-item">
-                            <span className="feature-icon">
-                                <Icon name={item.icon} />
-                            </span>
+                            <Sticker name={item.sticker} />
+                            {CAST[index] && <Mascot name={CAST[index]} spot="at-card-corner" />}
                             <h3 className="feature-title">
                                 <Phrase text={item.title} />
                             </h3>

@@ -3,8 +3,12 @@ import Phrase from './Phrase';
 import AppStoreButton from './AppStoreButton';
 import Countdown from './Countdown';
 import GooglePlayButton from './GooglePlayButton';
+import Mascot from './Mascot';
 import Starfield from './art/Starfield';
 import ZodiacWheel from './art/ZodiacWheel';
+
+// The whole cast above the footer, Lumi in the middle. Phones show five of them (mascots.css).
+const CAST = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'wave', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
 
 export default function GetApp() {
     const { copy } = useLanguage();
@@ -26,6 +30,11 @@ export default function GetApp() {
                     <AppStoreButton variant="spring" />
                     <GooglePlayButton />
                 </div>
+            </div>
+            <div className="mascot-cast">
+                {CAST.map((name) => (
+                    <Mascot key={name} name={name} spot={`cast-${name}`} />
+                ))}
             </div>
         </section>
     );

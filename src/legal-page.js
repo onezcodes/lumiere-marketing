@@ -1,4 +1,8 @@
+import { mascotCss, mascotImg } from './mascot-html.js';
 import { visitScript } from './visits.js';
+
+/** Who stands beside each page's title. */
+const MASCOTS = { privacy: '/lumi/calm.webp', 'app-privacy': '/zodiac/cancer.webp', terms: '/zodiac/libra.webp' };
 
 function escapeAttr(value) {
     return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -13,7 +17,7 @@ export function legalPage({ en, my, email, robots, siteUrl, kind }) {
         const block = copy.legal[copyKey(kind)];
         return `<article id="${lang}" lang="${lang}">
             <p class="legal-lang">${lang === 'en' ? 'English' : 'မြန်မာ'}</p>
-            <h1>${escapeAttr(block.title)}</h1>
+            <h1>${escapeAttr(block.title)}${lang === 'en' ? mascotImg(MASCOTS[kind]) : ''}</h1>
             ${block.paragraphs.map((paragraph) => `<p>${htmlText(paragraph)}</p>`).join('\n            ')}
         </article>`;
     };
@@ -39,6 +43,7 @@ export function legalPage({ en, my, email, robots, siteUrl, kind }) {
         nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; }
         nav a { color: #70566d; }
         h1 { font-size: clamp(32px, 5vw, 40px); line-height: 1.2; margin: 0 0 16px; }
+        #en h1 { position: relative; }${mascotCss({ x: 'calc(100% - 62px)', y: 'calc(50% - 10px)', size: '116px', phoneSize: '84px', phoneX: 'calc(100% - 40px)', move: 'sway' })}
         article + article { margin-top: 56px; padding-top: 40px; border-top: 1px solid rgba(66, 39, 59, 0.15); }
         article[lang='my'] { font-family: Figtree, 'Noto Sans Myanmar', sans-serif; line-height: 1.85; }
         p { margin: 0 0 14px; }
