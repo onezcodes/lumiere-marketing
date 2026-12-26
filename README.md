@@ -55,7 +55,7 @@ Each page reports itself once (`src/visits.js`) to the Worker's `/api/visit` (`s
 
 ## Speed
 
-Built for slow connections: an inline night-sky splash paints before the script; Figtree loads with `display=swap` and the Myanmar font only when Burmese is chosen; screenshots are WebP at 360 and 720px picked by `srcset`; the starfield caps pixel ratio, draws at ~30fps and stops off screen; motion stops for `prefers-reduced-motion`. On emulated slow 3G with a 4× slower CPU, a phone paints in ~2s and loads ~230KB up front.
+Built for slow connections: an inline night-sky splash paints before the script; Figtree loads with `display=swap`; Burmese is set in the app's own face, Z06-Walone, from `public/fonts` (16KB a weight, cut to the Myanmar letters); screenshots are WebP at 360 and 720px picked by `srcset`; the starfield caps pixel ratio, draws at ~30fps and stops off screen; motion stops for `prefers-reduced-motion`. On emulated slow 3G with a 4× slower CPU, a phone paints in ~2s and loads ~230KB up front.
 
 ## Search and sharing
 

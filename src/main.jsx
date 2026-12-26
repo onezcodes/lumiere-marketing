@@ -4,6 +4,7 @@ import App from './App';
 import './styles/global.css';
 import './styles/sections.css';
 import './styles/mascots.css';
+import './styles/myanmar.css';
 
 const root = document.getElementById('root');
 const app = (

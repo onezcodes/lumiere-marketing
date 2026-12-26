@@ -22,6 +22,7 @@ const { siteUrl, pageUrl, pageSeo, shareImage, hreflang, appStoreId, ROBOTS } = 
 
 const { legalPage } = await import(pathToFileURL(path.join(root, 'src/legal-page.js')).href);
 const { betaPage, androidBetaPage } = await import(pathToFileURL(path.join(root, 'src/beta-page.js')).href);
+const { MYANMAR_PRELOADS } = await import(pathToFileURL(path.join(root, 'src/myanmar-font.js')).href);
 const { pricing, site } = await import(pathToFileURL(path.join(root, 'src/content/site.js')).href);
 // The home page and the Tarot Desk, each with its own built HTML to fill in.
 const PAGES = ['', 'tarot-desk/'];
@@ -72,8 +73,7 @@ function head(copy, page) {
         tags.push(`<meta name="apple-itunes-app" content="app-id=${appStoreId()}" />`);
     }
     if (meta.lang === 'my') {
-        // Same id as i18n.jsx, so the font isn't requested twice.
-        tags.push('<link id="font-myanmar" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" />');
+        tags.push(...MYANMAR_PRELOADS);
     }
 
     return tags.join('\n        ');

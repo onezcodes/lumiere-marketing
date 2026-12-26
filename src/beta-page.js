@@ -1,4 +1,5 @@
 import { mascotCss, mascotImg } from './mascot-html.js';
+import { keepPhrases, MYANMAR_FACES, MYANMAR_PRELOADS, PHRASE_CSS } from './myanmar-font.js';
 import { visitScript } from './visits.js';
 
 function escapeAttr(value) {
@@ -56,7 +57,7 @@ export function betaPage({ en, my, email, siteUrl, testFlightUrl }) {
         copyKey: 'beta',
         imageAlt: 'Lumière, Myanmar astrology on iPhone',
         // Anything that isn't an iPhone or iPad (iPadOS reports itself as a Mac with touch).
-        notTarget: "!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))",
+        notTarget: '!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))',
         section,
     });
 }
@@ -130,8 +131,10 @@ function shell({ en, my, email, siteUrl, path, visitPage, copyKey, imageAlt, not
     <meta name="twitter:title" content="${title}" />
     <meta name="twitter:description" content="${description}" />
     <meta name="twitter:image" content="${siteUrl}/og/share-en.jpg" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&amp;family=Noto+Sans+Myanmar:wght@400;600;700&amp;display=swap" />
+    ${MYANMAR_PRELOADS.join('\n    ')}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&amp;display=swap" />
     <style>
+        ${MYANMAR_FACES}
         :root { color-scheme: dark; }
         * { box-sizing: border-box; }
         body { margin: 0; min-height: 100vh; background: radial-gradient(120% 70% at 50% 0%, #4a2c42 0%, #2d1b29 55%, #150d13 100%) fixed; color: #f2e9ef; font-family: Figtree, -apple-system, sans-serif; font-size: 17px; line-height: 1.6; }
@@ -170,7 +173,11 @@ function shell({ en, my, email, siteUrl, path, visitPage, copyKey, imageAlt, not
         .is-desktop .desktop { display: block; }
         ol { margin: 0 0 18px; padding-left: 22px; }
         li { margin-bottom: 10px; }
-        section[lang='my'] { font-family: Figtree, 'Noto Sans Myanmar', sans-serif; line-height: 1.85; }
+        section[lang='my'] { font-family: Figtree, 'Z06-Walone', 'Noto Sans Myanmar', sans-serif; line-height: 1.85; }
+        section[lang='my'] h1 { font-size: clamp(25px, 6.6vw, 32px); font-weight: 600; line-height: 1.6; text-wrap: balance; }
+        section[lang='my'] :is(h2, strong, .install, .num) { font-weight: 600; }
+        nav button[data-set='my'] { font-family: Figtree, 'Z06-Walone', 'Noto Sans Myanmar', sans-serif; }
+        ${PHRASE_CSS}
         section[hidden] { display: none; }
         footer { padding: 8px 0 48px; color: #b39cad; font-size: 14px; }
         footer a { color: #b39cad; }${mascotCss({ x: 'calc(100% - 80px)', y: '86px', size: '150px', phoneSize: '112px', phoneX: 'calc(100% - 60px)', move: 'wave' })}
@@ -201,7 +208,7 @@ function shell({ en, my, email, siteUrl, path, visitPage, copyKey, imageAlt, not
     <main>
         <img class="mark" src="/apple-touch-icon.png" alt="" />
         ${mascotImg('/lumi/wave.webp')}
-        ${section(my, 'my', htmlText)}
+        ${keepPhrases(section(my, 'my', htmlText))}
         ${section(en, 'en', htmlText)}
         <footer><a href="/app-privacy/">App privacy</a> · <a href="/terms/">Terms</a> · <a href="/">lumiere.onezcodes.com</a></footer>
     </main>
