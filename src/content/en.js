@@ -164,7 +164,6 @@ export default {
         youAsked: 'You asked',
         aiWriting: 'Writing your reading… this can take up to 30 seconds.',
         aiSkip: 'Show the short reading now',
-        aiBy: 'Written by AI for your cards',
         aiFailed: 'The AI reading isn’t available right now. Here is the short reading.',
         overall: 'All together',
         advice: 'Advice',
