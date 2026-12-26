@@ -1,3 +1,4 @@
+import { mascotCss, mascotImg } from './mascot-html.js';
 import { visitScript } from './visits.js';
 
 function escapeAttr(value) {
@@ -140,7 +141,7 @@ function shell({ en, my, email, siteUrl, path, visitPage, copyKey, imageAlt, not
         nav { display: flex; gap: 6px; }
         nav button { font: inherit; font-size: 14px; color: #b39cad; background: transparent; border: 1px solid rgba(242, 233, 239, 0.16); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
         nav button[aria-pressed='true'] { color: #2d1b29; background: #daf7dc; border-color: #daf7dc; }
-        main { padding: 24px 0 64px; }
+        main { position: relative; padding: 24px 0 64px; }
         .mark { display: block; width: 88px; height: 88px; margin: 24px 0 20px; border-radius: 22px; }
         h1 { font-size: clamp(30px, 8vw, 40px); line-height: 1.2; margin: 0 0 12px; }
         h2 { font-size: 18px; margin: 36px 0 8px; }
@@ -172,7 +173,7 @@ function shell({ en, my, email, siteUrl, path, visitPage, copyKey, imageAlt, not
         section[lang='my'] { font-family: Figtree, 'Noto Sans Myanmar', sans-serif; line-height: 1.85; }
         section[hidden] { display: none; }
         footer { padding: 8px 0 48px; color: #b39cad; font-size: 14px; }
-        footer a { color: #b39cad; }
+        footer a { color: #b39cad; }${mascotCss({ x: 'calc(100% - 80px)', y: '86px', size: '150px', phoneSize: '112px', phoneX: 'calc(100% - 60px)', move: 'wave' })}
     </style>
     <script>
         (function () {
@@ -199,6 +200,7 @@ function shell({ en, my, email, siteUrl, path, visitPage, copyKey, imageAlt, not
     </header>
     <main>
         <img class="mark" src="/apple-touch-icon.png" alt="" />
+        ${mascotImg('/lumi/wave.webp')}
         ${section(my, 'my', htmlText)}
         ${section(en, 'en', htmlText)}
         <footer><a href="/app-privacy/">App privacy</a> · <a href="/terms/">Terms</a> · <a href="/">lumiere.onezcodes.com</a></footer>

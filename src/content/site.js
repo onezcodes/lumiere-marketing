@@ -8,6 +8,8 @@ export const site = {
     siteUrl: 'https://lumiere.onezcodes.com',
     appStoreUrl: null,
     playStoreUrl: null,
+    // Lumière's page on APKPure. Its button joins the launch panel once this is set; null leaves it out.
+    apkPureUrl: null,
     // TestFlight public link for /beta/ (https://testflight.apple.com/join/…). Null shows "Opening soon"
     // when there is no public link.
     testFlightUrl: 'https://testflight.apple.com/join/DuWyRMqN',

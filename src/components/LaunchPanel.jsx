@@ -1,0 +1,32 @@
+import { site } from '../content/site';
+import { useLanguage } from '../i18n';
+import ApkPureButton from './ApkPureButton';
+import AppStoreButton from './AppStoreButton';
+import GooglePlayButton from './GooglePlayButton';
+import Phrase from './Phrase';
+import ShareButton from './ShareButton';
+
+/** Takes the countdown's place in the hero once Lumière has opened. "Open now" waits for a store link in site.js. */
+export default function LaunchPanel() {
+    const { countdown, launch } = useLanguage().copy;
+    const hasStore = Boolean(site.appStoreUrl || site.apkPureUrl || site.playStoreUrl);
+
+    return (
+        <div className="launch-panel">
+            <img src="/apple-touch-icon.png" alt="" width="140" height="140" className="launch-panel-icon" />
+            <div className="launch-panel-text">
+                {hasStore && <p className="launch-panel-now">{launch.now}</p>}
+                <p className="launch-panel-title">{countdown.live}</p>
+                <p className="launch-panel-note">
+                    <Phrase text={launch.liveNote} />
+                </p>
+            </div>
+            <div className="launch-panel-actions">
+                <AppStoreButton variant="spring" />
+                <ApkPureButton />
+                <GooglePlayButton />
+                <ShareButton text={launch.shareLive} label={launch.shareFriends} />
+            </div>
+        </div>
+    );
+}

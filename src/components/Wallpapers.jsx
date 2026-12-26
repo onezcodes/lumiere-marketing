@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../i18n';
 import Icon from './Icon';
 import PhoneFrame from './PhoneFrame';
+import Mascot from './Mascot';
 import Phrase from './Phrase';
 import Reveal from './Reveal';
+import Sticker from './Sticker';
 
 /** Real exports from the app's wallpaper sheet (lock and home screen), in `public/wallpapers`. */
 const STYLES = ['talisman', 'bloom', 'arch', 'lotus', 'pagoda', 'lanterns', 'festival', 'calendar', 'year', 'tarot'];
@@ -105,6 +107,7 @@ export default function Wallpapers() {
                         <PhoneFrame key={`${style}-lock`} base={base(style, 'lock')} sizes={[360, 640]} alt={`${text.styles[style]} · ${text.lock}`} />
                         <span className="wallpapers-label">{text.lock}</span>
                     </div>
+                    <Mascot name="asleep" spot="at-wallpaper-phones" />
                 </div>
             </div>
 
@@ -112,9 +115,7 @@ export default function Wallpapers() {
                 <div className="wallpapers-points">
                     {text.points.map((point, index) => (
                         <Reveal key={point.title} className="wallpapers-point" delay={index * 70}>
-                            <span className="feature-icon">
-                                <Icon name={point.icon} />
-                            </span>
+                            <Sticker name={point.sticker} />
                             <h3 className="feature-title">
                                 <Phrase text={point.title} />
                             </h3>

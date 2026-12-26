@@ -13,7 +13,6 @@ function timeUntilLaunch(now = Date.now()) {
     const totalSeconds = Math.floor(remaining / 1000);
 
     return {
-        done: remaining === 0,
         days: Math.floor(totalSeconds / 86400),
         hours: Math.floor((totalSeconds % 86400) / 3600),
         minutes: Math.floor((totalSeconds % 3600) / 60),
@@ -26,12 +25,32 @@ function digits(value, lang) {
     return lang === 'my' ? text.replace(/\d/g, (digit) => MY_DIGITS[digit]) : text;
 }
 
+/** On the dev server, `/?launched` shows the page as it will be after the countdown. */
+const PREVIEW_LAUNCHED = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('launched');
+
+/** Whether Lumière has opened. False at first, like the prerendered HTML; flips by itself at zero. */
+export function useLaunched() {
+    const [launched, setLaunched] = useState(false);
+
+    useEffect(() => {
+        const check = () => setLaunched(PREVIEW_LAUNCHED || Date.now() >= LAUNCH_AT);
+        check();
+        // Setting the same value again doesn't redraw anything.
+        const id = window.setInterval(check, 1000);
+        return () => window.clearInterval(id);
+    }, []);
+
+    return launched;
+}
+
 const UNITS = ['days', 'hours', 'minutes', 'seconds'];
 
-export default function Countdown() {
+/** `live` is what takes its place once Lumière has opened. */
+export default function Countdown({ live }) {
     const { copy, lang } = useLanguage();
     const { countdown } = copy;
     const [time, setTime] = useState(null);
+    const launched = useLaunched();
 
     useEffect(() => {
         const tick = () => setTime(timeUntilLaunch());
@@ -40,8 +59,8 @@ export default function Countdown() {
         return () => window.clearInterval(id);
     }, []);
 
-    if (time?.done) {
-        return <p className="countdown countdown-live">{countdown.live}</p>;
+    if (launched) {
+        return live ?? <p className="countdown countdown-live">{countdown.live}</p>;
     }
 
     return (

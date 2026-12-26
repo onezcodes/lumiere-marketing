@@ -2,6 +2,7 @@ import { ELEMENT_COLORS, SIGNS, glyph } from '../data/zodiac';
 import { useLanguage } from '../i18n';
 import AppleLogo from './AppleLogo';
 import Icon from './Icon';
+import Mascot from './Mascot';
 import Phrase from './Phrase';
 import Reveal from './Reveal';
 
@@ -32,12 +33,13 @@ function SignUpArt() {
     );
 }
 
-/** Confirm your sign: the sign's glyph in an orbit, with a tick. */
+/** Confirm your sign: the sign's glyph in an orbit, with a tick, and Taurus beside it. */
 function ConfirmArt() {
     return (
         <div className="step-art-medallion">
             <span className="step-art-orbit" />
             <span className="step-art-glyph">{glyph(TAURUS)}</span>
+            <Mascot name="taurus" spot="at-medallion-side" />
             <span className="step-art-check">
                 <Icon name="check" size={14} />
             </span>
@@ -105,6 +107,7 @@ export default function Steps() {
                     <h2 id="steps-title" className="h2">
                         <Phrase text={steps.title} />
                     </h2>
+                    <Mascot name="wave" spot="at-steps-title" />
                 </div>
                 <ol className="steps">
                     {steps.items.map((step, index) => {
@@ -117,6 +120,7 @@ export default function Steps() {
                                 <div className="step-card">
                                     <div className="step-art" aria-hidden="true">
                                         <Art />
+                                        {index === 0 && <Mascot name="wave" spot="at-first-step" />}
                                     </div>
                                     <div className="step-text">
                                         <h3 className="step-title">

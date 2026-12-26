@@ -596,22 +596,6 @@ html[lang='my'] .countdown-name {
     font-size: 15px;
     opacity: 0.85;
 }
-.marquee-glyph {
-    font-size: 20px;
-    line-height: 1;
-}
-.element-fire .marquee-glyph {
-    color: var(--fire);
-}
-.element-earth .marquee-glyph {
-    color: var(--earth);
-}
-.element-air .marquee-glyph {
-    color: var(--air);
-}
-.element-water .marquee-glyph {
-    color: var(--water);
-}
 @media (max-width: 1100px) {
     .hero-phone-front {
         width: 240px;
@@ -927,6 +911,13 @@ html[lang='my'] .highlight-title {
     font-weight: 700;
     color: var(--muted);
 }
+/* The line stops before the mascots standing at its end. */
+.feature-group-title {
+    padding-right: 98px;
+}
+.feature-group:nth-child(3) .feature-group-title {
+    padding-right: 180px;
+}
 .feature-group-title::after {
     content: '';
     flex: 1;
@@ -953,15 +944,48 @@ html[lang='my'] .highlight-title {
     border-color: var(--line);
     box-shadow: var(--shadow);
 }
-.feature-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: var(--fill);
-    color: var(--spring);
+/* Each card's own picture (assets/feature-stickers.svg), with the mascots' white sticker edge. */
+.feature-sticker {
+    display: block;
+    margin: -4px;
+    transform-origin: 50% 90%;
+    filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 4px 5px rgba(45, 27, 41, 0.16));
+}
+.wallpapers-point .feature-sticker,
+.trust-item .feature-sticker {
+    width: 66px;
+    height: 66px;
+    margin: -12px 0 -8px -3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .feature-card:hover .feature-sticker,
+    .wallpapers-point:hover .feature-sticker,
+    .trust-item:hover .feature-sticker {
+        animation: sticker-hop 700ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
+    }
+}
+@keyframes sticker-hop {
+    from {
+        scale: 1;
+        rotate: 0deg;
+    }
+    25% {
+        scale: 1.12 0.88;
+    }
+    50% {
+        scale: 1.04 1.14;
+        rotate: -8deg;
+        translate: 0 -5px;
+    }
+    75% {
+        scale: 1.1 1.02;
+        rotate: 6deg;
+        translate: 0 0;
+    }
+    to {
+        scale: 1.06;
+        rotate: 0deg;
+    }
 }
 .feature-title {
     margin: 16px 0 6px;
@@ -993,8 +1017,10 @@ html[lang='my'] .feature-body {
         column-gap: 16px;
         padding: 18px;
     }
-    .feature-card .feature-icon {
+    .feature-sticker {
         grid-row: span 2;
+        width: 52px;
+        height: 52px;
     }
     .feature-card .feature-title {
         margin: 0 0 4px;
@@ -1923,6 +1949,69 @@ html[lang='my'] .plan-price {
     display: grid;
     gap: 12px;
 }
+.faq-layout .section-head {
+    margin-bottom: 40px;
+}
+.faq-chat {
+    display: grid;
+    gap: 18px;
+}
+.faq-chat-line {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+.faq-chat-line.is-answer {
+    flex-direction: row-reverse;
+}
+.faq-chat-line .mascot {
+    flex: none;
+    width: 116px;
+    height: 116px;
+}
+.faq-chat-line.is-answer .mascot {
+    width: 108px;
+    height: 108px;
+}
+.faq-bubble {
+    max-width: 320px;
+    margin-bottom: 22px;
+    padding: 14px 20px;
+    border-radius: 22px 22px 22px 4px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    font-weight: 600;
+}
+.is-answer .faq-bubble {
+    border-radius: 22px 22px 4px 22px;
+    border-color: transparent;
+    background: var(--fill);
+    color: var(--on-fill);
+}
+.faq-bubble-short {
+    display: none;
+}
+@media (max-width: 1040px) {
+    .faq-chat {
+        gap: 12px;
+    }
+    .faq-chat-line .mascot,
+    .faq-chat-line.is-answer .mascot {
+        width: 84px;
+        height: 84px;
+    }
+    .faq-bubble {
+        margin-bottom: 14px;
+        padding: 12px 16px;
+        font-size: 16px;
+        line-height: 1.5;
+    }
+    html[lang='my'] .faq-bubble {
+        padding-block: 10px;
+        line-height: 1.85;
+    }
+}
 .faq-item {
     border-radius: var(--radius);
     border: 1px solid var(--line-soft);
@@ -1956,6 +2045,20 @@ html[lang='my'] .plan-price {
     .faq-layout {
         grid-template-columns: 1fr;
         gap: 0;
+    }
+    .faq-layout .section-head {
+        margin-bottom: 28px;
+    }
+    .faq-chat {
+        max-width: 480px;
+        margin-bottom: 28px;
+    }
+    .faq-chat-line:nth-child(n + 3),
+    .faq-bubble-long {
+        display: none;
+    }
+    .faq-bubble-short {
+        display: inline;
     }
 }
 
@@ -2066,45 +2169,183 @@ html[lang='my'] .plan-price {
     align-items: center;
 }
 .finder-visual {
-    position: relative;
-    aspect-ratio: 1;
-    max-width: 520px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 18px;
     width: 100%;
+    max-width: 560px;
     margin: 0 auto;
+}
+/* The wheel itself. --turn and --lean are set on every frame by SpinWheel.jsx. */
+.spin-wheel {
+    --turn: -195deg;
+    --lean: 0deg;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
     border-radius: 50%;
-    background: radial-gradient(circle at 50% 50%, #4d2c46 0%, var(--plum) 55%, #24141f 100%);
     box-shadow: var(--shadow-lg);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
 }
-.finder-visual .zodiac-wheel {
+.spin-wheel.is-held {
+    cursor: grabbing;
+}
+.spin-wheel-art {
     position: absolute;
-    inset: 4%;
-    width: 92%;
-    height: 92%;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
 }
-.finder-glyph {
+.spin-wheel-disc {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    transform: rotate(var(--turn));
+}
+.spin-wheel-sign {
+    position: absolute;
+    width: 16.5%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%) rotate(calc(var(--lean) - var(--turn)));
+    cursor: pointer;
+}
+.spin-wheel-sign img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transition:
+        transform 350ms cubic-bezier(0.2, 1.6, 0.4, 1),
+        opacity 300ms;
+}
+.spin-wheel.is-landed .spin-wheel-sign img {
+    opacity: 0.55;
+}
+.spin-wheel.is-landed .spin-wheel-sign.is-on {
+    z-index: 2;
+}
+.spin-wheel.is-landed .spin-wheel-sign.is-on img {
+    opacity: 1;
+    transform: scale(1.32) translateY(-4%);
+}
+.spin-wheel-pointer {
+    position: absolute;
+    left: 50%;
+    top: -6.5%;
+    z-index: 4;
+    width: 11%;
+    transform: translateX(-50%);
+    transform-origin: 0 20%;
+    pointer-events: none;
+    filter: drop-shadow(0 5px 6px rgba(45, 27, 41, 0.35));
+}
+.spin-wheel-hub {
     position: absolute;
     left: 50%;
     top: 50%;
-    display: grid;
-    place-items: center;
-    width: 26%;
+    z-index: 3;
+    width: 27%;
     aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #70566d, var(--plum) 70%);
+    box-shadow:
+        0 0 0 7px #fff7ea,
+        0 0 0 11px #ffd45e,
+        0 12px 26px rgba(45, 27, 41, 0.4);
     transform: translate(-50%, -50%);
+    cursor: pointer;
+}
+.spin-wheel-hub:active {
+    transform: translate(-50%, -50%) scale(0.96);
+}
+.spin-wheel-hub:focus-visible {
+    outline: 4px solid var(--spring);
+    outline-offset: 12px;
+}
+.spin-wheel-hub img {
+    position: absolute;
+    left: 9%;
+    top: -7%;
+    width: 82%;
+    height: 82%;
+    pointer-events: none;
+}
+.spin-wheel-hub b {
+    position: absolute;
+    left: 50%;
+    bottom: 7%;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--spring);
+    color: var(--plum);
+    font-size: 16px;
+    line-height: 1.875;
+    font-weight: 800;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+.spin-wheel-hub:hover b {
+    background: #b2ecaa;
+}
+.spin-wheel-star {
+    position: absolute;
+    left: 50%;
+    top: 9%;
+    z-index: 5;
+    width: 22px;
+    height: 22px;
+    margin: -11px;
+    opacity: 0;
+    pointer-events: none;
+}
+.spin-wheel-now {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: min(300px, 100%);
+    padding: 10px 24px 10px 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--element) 30%, var(--card)), var(--card) 75%);
+    box-shadow: var(--shadow);
+}
+.spin-wheel-now i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     background: var(--element);
     color: var(--plum);
-    font-size: clamp(40px, 6vw, 64px);
+    font-style: normal;
+    font-size: 30px;
     line-height: 1;
-    box-shadow:
-        0 0 0 10px rgba(255, 255, 255, 0.08),
-        0 0 60px var(--element);
-    animation: pop 500ms cubic-bezier(0.2, 1.4, 0.4, 1);
 }
-@keyframes pop {
-    from {
-        transform: translate(-50%, -50%) scale(0.4);
-        opacity: 0;
-    }
+.spin-wheel-now strong {
+    display: block;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 800;
+}
+.spin-wheel-now span {
+    display: block;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.5;
+}
+.spin-wheel-hint {
+    max-width: 440px;
+    color: var(--muted);
+    font-size: 15px;
+    text-align: center;
 }
 .finder-form {
     display: grid;
@@ -2510,7 +2751,19 @@ button.bday-title:hover {
         grid-template-columns: 1fr;
     }
     .finder-visual {
-        max-width: 360px;
+        max-width: 440px;
+    }
+}
+@media (max-width: 480px) {
+    .spin-wheel-hub {
+        box-shadow:
+            0 0 0 5px #fff7ea,
+            0 0 0 8px #ffd45e,
+            0 8px 18px rgba(45, 27, 41, 0.4);
+    }
+    .spin-wheel-hub b {
+        padding: 0 10px;
+        font-size: 13px;
     }
 }
 
@@ -2610,9 +2863,6 @@ button.bday-title:hover {
 .feature-card:hover::after {
     opacity: 0.35;
     transform: scale(1.2);
-}
-.feature-card .feature-icon {
-    color: var(--accent, var(--spring));
 }
 
 /* ---------- Get the app ---------- */
@@ -2816,9 +3066,8 @@ button.bday-title:hover {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(218, 247, 220, 0.14);
 }
-.wallpapers-point .feature-icon {
-    background: rgba(158, 228, 147, 0.14);
-    color: var(--spring);
+.wallpapers-point .feature-sticker {
+    filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 4px 5px rgba(31, 18, 25, 0.35));
 }
 .wallpapers-point .feature-body {
     color: rgba(218, 247, 220, 0.78);
@@ -2974,4 +3223,403 @@ body,
 [data-theme='dark'] .segmented button[aria-pressed='true'] {
     background: var(--spring);
     color: var(--plum);
+}
+
+/* ---------- Hero, countdown first ----------
+ * The copy's parts are laid straight on the hero's grid (display: contents), so the countdown can lead
+ * while the headline stays first for search engines and screen readers. */
+.hero-grid.launch-first {
+    gap: 0 40px;
+    align-items: start;
+    align-content: start;
+    min-height: 0;
+    margin-top: -28px;
+}
+.launch-first .hero-copy {
+    display: contents;
+}
+.launch-first .hero-copy > * {
+    grid-column: 1;
+}
+.launch-first .hero-eyebrow {
+    justify-self: start;
+}
+.launch-first .hero-badges {
+    margin-bottom: 48px;
+}
+.launch-first .hero-visual {
+    grid-column: 2;
+    grid-row: 2 / span 6;
+    align-self: center;
+}
+.launch-first .hero-copy > .countdown,
+.launch-first .hero-copy > .launch-panel {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0 0 52px;
+    border-radius: var(--radius-lg);
+    background: rgba(31, 18, 25, 0.7);
+    border: 1px solid rgba(158, 228, 147, 0.4);
+    box-shadow: 0 24px 60px rgba(31, 18, 25, 0.35);
+}
+.launch-first .countdown {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 380px);
+    gap: 16px clamp(24px, 3.4vw, 48px);
+    align-items: center;
+    padding: 30px 36px;
+}
+.launch-first .countdown-label {
+    font-size: 18px;
+}
+.launch-first .countdown-units {
+    grid-column: 1;
+    flex-wrap: nowrap;
+    gap: 12px;
+    margin-top: 0;
+}
+.launch-first .countdown-unit {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 18px 8px 14px;
+    background: rgba(255, 255, 255, 0.07);
+}
+.launch-first .countdown-value {
+    font-size: clamp(44px, 5.6vw, 80px);
+    font-weight: 800;
+}
+.launch-first .countdown-name {
+    margin-top: 8px;
+    font-size: 14px;
+    opacity: 1;
+}
+.launch-first .launch {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+}
+.launch-first .notify {
+    margin-top: 0;
+    max-width: none;
+}
+.launch-first .notify-label {
+    font-size: 18px;
+}
+.launch-first .countdown-tools {
+    order: 1;
+}
+
+.daily-tarot {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    max-width: 500px;
+    min-height: 104px;
+    margin-top: 28px;
+    padding: 12px 20px 12px 18px;
+    border-radius: var(--radius-lg);
+    background: var(--spring);
+    color: var(--plum);
+    text-decoration: none;
+    box-shadow:
+        0 0 0 6px rgba(158, 228, 147, 0.16),
+        0 18px 48px rgba(158, 228, 147, 0.28);
+    transition:
+        background-color 160ms,
+        transform 160ms;
+}
+.daily-tarot:hover {
+    background: #b2ecaa;
+    transform: translateY(-2px);
+}
+.daily-tarot:active {
+    transform: translateY(1px);
+}
+.daily-tarot-art {
+    flex: none;
+    width: 84px;
+    height: 80px;
+}
+.daily-tarot-text {
+    flex: 1;
+    min-width: 0;
+}
+.daily-tarot-title {
+    display: block;
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+.daily-tarot-note {
+    display: block;
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 1.35;
+    font-weight: 600;
+}
+.daily-tarot-go {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--plum);
+    color: var(--spring);
+}
+
+.launch-panel {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    padding: 36px;
+}
+.launch-panel-icon {
+    flex: none;
+    width: 140px;
+    height: 140px;
+    border-radius: 32px;
+    box-shadow:
+        0 0 0 8px rgba(158, 228, 147, 0.16),
+        0 0 64px rgba(158, 228, 147, 0.45);
+}
+.launch-panel-text {
+    flex: 1;
+    min-width: 0;
+}
+.launch-panel-now {
+    margin-bottom: 6px;
+    color: var(--spring);
+    font-size: 18px;
+    font-weight: 700;
+}
+.launch-panel-title {
+    color: var(--white);
+    font-size: clamp(42px, 5.3vw, 76px);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+.launch-panel-note {
+    margin-top: 14px;
+    color: var(--mint);
+    font-size: 18px;
+    line-height: 1.5;
+}
+.launch-panel-actions {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 320px;
+}
+.launch-panel-actions .btn {
+    padding-inline: 12px;
+}
+.launch-panel-actions .btn svg {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    margin: -4px 0;
+}
+.launch-panel-actions .btn-spring {
+    min-height: 60px;
+    font-size: 18px;
+}
+.launch-panel-actions .countdown-tool {
+    align-self: center;
+    margin-top: 6px;
+}
+
+/* Burmese script is taller: room for its descenders. */
+html[lang='my'] .launch-first .countdown-value {
+    font-size: clamp(36px, 4.2vw, 60px);
+    line-height: 1.5;
+}
+html[lang='my'] .launch-first .countdown-unit {
+    padding: 8px 8px 14px;
+}
+html[lang='my'] .launch-first .countdown-name {
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+html[lang='my'] .launch-first .countdown-label {
+    font-size: 18px;
+    line-height: 1.6;
+}
+html[lang='my'] .daily-tarot-title {
+    line-height: 1.5;
+    letter-spacing: 0;
+}
+html[lang='my'] .daily-tarot-note {
+    margin-top: 0;
+    line-height: 1.6;
+}
+html[lang='my'] .launch-panel-title {
+    font-size: clamp(34px, 3.4vw, 50px);
+    line-height: 1.5;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+html[lang='my'] .launch-panel-actions .btn-spring {
+    font-size: 17px;
+}
+
+@media (max-width: 1100px) {
+    .launch-panel {
+        gap: 24px;
+        padding: 28px;
+    }
+    .launch-panel-icon {
+        width: 96px;
+        height: 96px;
+        border-radius: 22px;
+    }
+    .launch-panel-actions {
+        width: 290px;
+    }
+    .launch-panel-actions .btn-spring,
+    html[lang='my'] .launch-panel-actions .btn-spring {
+        font-size: 16px;
+    }
+    .daily-tarot {
+        gap: 14px;
+    }
+    .daily-tarot-title {
+        font-size: 20px;
+    }
+}
+
+/* One column: the numbers lead, and the form waits below the tarot button. */
+@media (max-width: 900px) {
+    .hero-grid.launch-first {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        margin-top: -16px;
+    }
+    .launch-first .hero-copy > .countdown {
+        display: contents;
+    }
+    .launch-first .countdown-label,
+    .launch-first .countdown-units,
+    .launch-first .launch,
+    .launch-first .hero-visual {
+        grid-column: 1;
+        grid-row: auto;
+    }
+    .launch-first .countdown-label {
+        order: -2;
+        gap: 0 8px;
+        font-size: 14px;
+    }
+    .launch-first .countdown-units {
+        order: -1;
+        gap: 8px;
+        margin: 12px 0 28px;
+    }
+    .launch-first .countdown-unit {
+        padding: 16px 4px 12px;
+        background: rgba(31, 18, 25, 0.7);
+        border-color: rgba(158, 228, 147, 0.4);
+    }
+    .launch-first .countdown-value {
+        font-size: clamp(36px, 11.3vw, 72px);
+    }
+    .launch-first .countdown-name {
+        font-size: clamp(11px, 3.2vw, 14px);
+        letter-spacing: 0.04em;
+    }
+    .launch-first .launch {
+        margin-top: 14px;
+    }
+    .launch-first .countdown-tools {
+        order: 0;
+    }
+    .launch-first .notify {
+        margin-top: 18px;
+        max-width: 500px;
+    }
+    .launch-first .notify-label {
+        font-size: 14px;
+    }
+    .launch-first .hero-badges {
+        margin-bottom: 0;
+    }
+    .launch-first .hero-visual {
+        margin-top: 40px;
+    }
+    .launch-first .hero-copy > .launch-panel {
+        order: -1;
+        grid-row: auto;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 22px;
+        margin-bottom: 32px;
+        padding: 24px 20px;
+        box-shadow: none;
+    }
+    .launch-panel-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 18px;
+    }
+    .launch-panel-now,
+    .launch-panel-note {
+        font-size: 16px;
+    }
+    .launch-panel-note {
+        margin-top: 10px;
+    }
+    .launch-panel-actions {
+        width: 100%;
+        max-width: 420px;
+    }
+    .launch-panel-actions .countdown-tool {
+        min-height: 44px;
+        margin-top: 0;
+    }
+    html[lang='my'] .launch-first .countdown-value {
+        font-size: clamp(32px, 9.2vw, 60px);
+    }
+    html[lang='my'] .launch-first .countdown-unit {
+        padding: 8px 4px 10px;
+    }
+    html[lang='my'] .launch-first .countdown-name {
+        margin-top: 2px;
+        font-size: 13px;
+    }
+    html[lang='my'] .launch-first .countdown-label {
+        font-size: 14px;
+    }
+}
+@media (max-width: 520px) {
+    .daily-tarot {
+        gap: 12px;
+        min-height: 96px;
+        margin-top: 24px;
+        padding: 12px 14px;
+        box-shadow:
+            0 0 0 5px rgba(158, 228, 147, 0.16),
+            0 14px 36px rgba(158, 228, 147, 0.28);
+    }
+    .daily-tarot-art {
+        width: 63px;
+        height: 60px;
+    }
+    .daily-tarot-title {
+        font-size: 18px;
+    }
+    .daily-tarot-note {
+        font-size: 14px;
+    }
+    .daily-tarot-go {
+        width: 44px;
+        height: 44px;
+    }
+    html[lang='my'] .daily-tarot-title {
+        font-size: 20px;
+    }
 }

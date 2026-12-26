@@ -3,6 +3,7 @@ import { useLanguage } from '../i18n';
 import Phrase from './Phrase';
 import Icon from './Icon';
 import PhoneFrame from './PhoneFrame';
+import Mascot from './Mascot';
 
 export default function ForReaders() {
     const { readers } = useLanguage().copy;
@@ -42,6 +43,8 @@ export default function ForReaders() {
                     </div>
                     <div className="readers-visual">
                         <PhoneFrame screen="reader-profile" alt={readers.title} />
+                        <Mascot name="virgo" spot="at-reader-foot" />
+                        <Mascot name="wave" spot="at-reader-top" />
                     </div>
                 </div>
             </div>
