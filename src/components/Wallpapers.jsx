@@ -6,6 +6,7 @@ import Mascot from './Mascot';
 import Phrase from './Phrase';
 import Reveal from './Reveal';
 import Sticker from './Sticker';
+import { asset } from '../version';
 
 /** Real exports from the app's wallpaper sheet (lock and home screen), in `public/wallpapers`. */
 const STYLES = ['talisman', 'bloom', 'arch', 'lotus', 'pagoda', 'lanterns', 'festival', 'calendar', 'year', 'tarot'];
@@ -61,7 +62,7 @@ export default function Wallpapers() {
         const next = STYLES[(active + 1) % STYLES.length];
         ['lock', 'home'].forEach((screen) => {
             const image = new Image();
-            image.src = `${base(next, screen)}-360.webp`;
+            image.src = asset(`${base(next, screen)}-360.webp`);
         });
     }, [active]);
 
@@ -136,7 +137,7 @@ export default function Wallpapers() {
             <div className="wallpapers-strip" aria-hidden="true">
                 <div className="wallpapers-strip-track">
                     {[...STYLES, ...STYLES].map((key, index) => (
-                        <img key={`${key}-${index}`} src={`/wallpapers/${key}-lock-360.webp`} alt="" width="120" height="260" loading="lazy" decoding="async" />
+                        <img key={`${key}-${index}`} src={asset(`/wallpapers/${key}-lock-360.webp`)} alt="" width="120" height="260" loading="lazy" decoding="async" />
                     ))}
                 </div>
             </div>

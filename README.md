@@ -57,6 +57,15 @@ Each page reports itself once (`src/visits.js`) to the Worker's `/api/visit` (`s
 
 Built for slow connections: an inline night-sky splash paints before the script; Figtree loads with `display=swap`; Burmese is set in the app's own face, Z06-Walone, from `public/fonts` (16KB a weight, cut to the Myanmar letters); screenshots are WebP at 360 and 720px picked by `srcset`; the starfield caps pixel ratio, draws at ~30fps and stops off screen; motion stops for `prefers-reduced-motion`. On emulated slow 3G with a 4× slower CPU, a phone paints in ~2s and loads ~230KB up front.
 
+## Versions and caching
+
+Every build gets a new version by itself, the time in UTC (`2026.12.27.0247`), so there is nothing to raise by hand. See the live one at `/version.json`, or in a page's `<meta name="version">`.
+
+- Pages are never used from the cache without asking the server, and JS and CSS change name when they change.
+- Everything else in `public` gets `?v=<version>`, so a deploy makes browsers fetch it again. In code, write its address with `asset('/lumi/wave.webp')` from `src/version.js`. The build stamps plain addresses in HTML and CSS.
+- A page left open checks `/version.json` when someone comes back to it after a minute or more, and reloads if there is a newer one (`src/stay-fresh.js`). Not in the middle of a reading, nor with something typed.
+- Share images (`/og`) keep their address, since Facebook and Viber hold their own copies. Refresh those with Facebook's Sharing Debugger.
+
 ## Search and sharing
 
 `npm run build` prerenders the page into real HTML (`scripts/prerender.mjs`): English at `/`, Burmese at `/my/`, so search engines and link previews (Facebook, Viber, Telegram) see the content without running JavaScript. Each page gets its own title, description, canonical link, `hreflang` alternates (`en`, `my-MM`, `x-default`), share image (`public/og/share-{en,my}.jpg`, 1200×630) and structured data (organization, website, webpage, iOS app, FAQ). `robots.txt`, `sitemap.xml` and `llms.txt` are written alongside.
@@ -71,7 +80,7 @@ Like the app's Appearance setting, the site follows the device until someone cho
 
 ## Screenshots
 
-Real screens from the iOS app, in `public/screens/<name>-360.webp` and `-720.webp`, inside a CSS iPhone frame (a branded placeholder shows if one is missing). After recapturing, bump `SCREENS_VERSION` in `src/data/screens.js`: Cloudflare and browsers keep `/screens/*` for a week.
+Real screens from the iOS app, in `public/screens/<name>-360.webp` and `-720.webp`, inside a CSS iPhone frame (a branded placeholder shows if one is missing).
 
 Capture with the app on its **sample data**: build without `ios/Config/Lumiere.local.xcconfig` (empty `API_BASE_URL`), so no real account or server is involved.
 

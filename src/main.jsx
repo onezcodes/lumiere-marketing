@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
+import { stayFresh } from './stay-fresh';
+import './styles/tokens.css';
 import './styles/global.css';
 import './styles/sections.css';
 import './styles/mascots.css';
@@ -19,3 +21,5 @@ if (root.hasChildNodes()) {
 } else {
     createRoot(root).render(app);
 }
+
+stayFresh();

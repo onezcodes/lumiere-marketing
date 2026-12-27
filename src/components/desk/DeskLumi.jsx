@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { asset } from '../../version';
 
 const POSES = ['wave', 'calm', 'holding', 'gasp', 'asleep'];
 
@@ -8,7 +9,7 @@ export default function DeskLumi({ pose, shuffling, nodeRef }) {
     useEffect(() => {
         const timer = window.setTimeout(() => {
             POSES.slice(1).forEach((name) => {
-                new Image().src = `/lumi/${name}.webp`;
+                new Image().src = asset(`/lumi/${name}.webp`);
             });
         }, 1500);
 
@@ -18,7 +19,7 @@ export default function DeskLumi({ pose, shuffling, nodeRef }) {
     return (
         <div className="desk-lumi" ref={nodeRef} aria-hidden="true">
             <div className="desk-lumi-lean">
-                <img src={`/lumi/${pose}.webp`} alt="" width="320" height="320" />
+                <img src={asset(`/lumi/${pose}.webp`)} alt="" width="320" height="320" />
                 {shuffling && Array.from({ length: 6 }, (_, index) => <span key={index} className="desk-juggled" style={{ animationDelay: `${index * -160}ms` }} />)}
                 {pose === 'asleep' && <span className="desk-zz">zz</span>}
             </div>

@@ -6,6 +6,7 @@ import GooglePlayButton from './GooglePlayButton';
 import Mascot from './Mascot';
 import Starfield from './art/Starfield';
 import ZodiacWheel from './art/ZodiacWheel';
+import { asset } from '../version';
 
 // The whole cast above the footer, Lumi in the middle. Phones show five of them (mascots.css).
 const CAST = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'wave', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
@@ -18,7 +19,7 @@ export default function GetApp() {
             <Starfield density={0.00014} />
             <ZodiacWheel className="get-app-wheel" />
             <div className="container get-app-inner">
-                <img src="/brand/lumiere-app-icon-email.png" alt="" width="96" height="96" className="get-app-icon" loading="lazy" />
+                <img src={asset('/brand/lumiere-app-icon-email.png')} alt="" width="96" height="96" className="get-app-icon" loading="lazy" />
                 <h2 className="h2">
                     <Phrase text={copy.hero.title} />
                 </h2>

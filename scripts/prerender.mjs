@@ -9,7 +9,7 @@
  * and structured data. robots.txt, sitemap.xml and llms.txt are written from the same site URL.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
@@ -23,6 +23,8 @@ const { siteUrl, pageUrl, pageSeo, shareImage, hreflang, appStoreId, ROBOTS } = 
 const { legalPage } = await import(pathToFileURL(path.join(root, 'src/legal-page.js')).href);
 const { betaPage, androidBetaPage } = await import(pathToFileURL(path.join(root, 'src/beta-page.js')).href);
 const { MYANMAR_PRELOADS } = await import(pathToFileURL(path.join(root, 'src/myanmar-font.js')).href);
+const { stamp } = await import(pathToFileURL(path.join(root, 'src/version.js')).href);
+const { version } = JSON.parse(await readFile(path.join(dist, 'version.json'), 'utf8'));
 const { pricing, site } = await import(pathToFileURL(path.join(root, 'src/content/site.js')).href);
 // The home page and the Tarot Desk, each with its own built HTML to fill in.
 const PAGES = ['', 'tarot-desk/'];
@@ -226,5 +228,19 @@ ${faqLines(my)}
 `,
 );
 console.log('wrote robots.txt, sitemap.xml and llms.txt');
+
+// Every page: the version it was built as, and that version on each file it names (src/version.js).
+for (const name of await readdir(dist, { recursive: true })) {
+    if (path.basename(name) !== 'index.html') continue;
+    const file = path.join(dist, name);
+    const html = await readFile(file, 'utf8');
+    await writeFile(file, stamp(html, version).replace(/<meta charset="utf-8" ?\/?>/i, `$&\n        <meta name="version" content="${version}" />`));
+}
+// Vite only stamps stylesheets imported by a script, not those behind an @import.
+for (const name of (await readdir(path.join(dist, 'assets'))).filter((file) => file.endsWith('.css'))) {
+    const css = await readFile(path.join(dist, 'assets', name), 'utf8');
+    if (stamp(css, version) !== css) throw new Error(`${name} names a file in public without the site version. Import that stylesheet from the page's script.`);
+}
+console.log(`site version ${version}`);
 
 await rm(serverDir, { recursive: true, force: true });

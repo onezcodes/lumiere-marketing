@@ -21,14 +21,19 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
 
-# Built JS/CSS have content hashes in their names, so they can be cached for good. A changed font needs a new file name.
+# Pages are checked with the server each time (Cloudflare's default), and name everything else by the build's version
+# (src/version.js), so a deploy is seen at once whatever is kept below.
+/version.json
+  Cache-Control: no-store
+
+# Built JS/CSS have content hashes in their names, so they can be cached for good.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Screenshots, artwork and share images change rarely: a week, then revalidate.
+# Screenshots, artwork and sounds: a week, or until the next deploy gives them a new address.
 /screens/*
   Cache-Control: public, max-age=604800
 /wallpapers/*

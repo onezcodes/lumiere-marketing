@@ -246,7 +246,7 @@ It writes 60 KB (10.5 KB gzipped): 78 upright and 78 reversed meanings, plus hea
 - `desk.json` lines up with the existing `public/tarot/deck.json` by card `id`. The names, verdicts and keywords there still match the app. Its `answer` texts are older than the app's, but the desk doesn't use them.
 - The export takes the texts written in the code. Staff can reword them in Admin › Tarot texts, so check there for edits before launch.
 - **The app's docs say a native speaker had not yet reviewed these texts.** Have them read before they go on a public page.
-- `/tarot/*` is cached for a week. Add a version to the URL (`/tarot/desk.json?v=1`) and raise it when you export again.
+- After exporting again, just deploy: each build puts its own version on the address, so browsers fetch the new texts (README, Versions and caching).
 
 ## Copy
 

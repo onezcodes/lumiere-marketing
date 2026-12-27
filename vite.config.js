@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { appendFile, mkdir, readFile } from 'node:fs/promises'
 import { Buffer } from 'node:buffer'
 import path from 'node:path'
@@ -9,6 +10,23 @@ import { site } from './src/content/site.js'
 import { acceptNotify } from './src/launch.js'
 import { legalPage } from './src/legal-page.js'
 import { ROBOTS, siteUrl } from './src/seo.js'
+import { stamp } from './src/version.js'
+
+/** The time of the build in UTC, so each deploy's is higher than the last: 2026.12.27.0247. */
+const newVersion = () => new Date().toISOString().slice(0, 16).replace(/[-T]/g, '.').replace(':', '')
+
+/** Writes the version to dist/version.json, for pages already open (stay-fresh.js) and the steps after this one, and puts it on the addresses in the CSS. */
+function siteVersion(version) {
+    return {
+        name: 'site-version',
+        apply: 'build',
+        enforce: 'pre',
+        transform: (code, id) => (id.endsWith('.css') ? { code: stamp(code, version), map: null } : null),
+        generateBundle() {
+            this.emitFile({ type: 'asset', fileName: 'version.json', source: `${JSON.stringify({ version })}\n` })
+        },
+    }
+}
 
 /** The Tarot Desk's Burmese address has no file until the build writes it: serve the English one, which reads its language from the URL. */
 function deskDev() {
@@ -81,10 +99,18 @@ function launchListDev() {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ isSsrBuild }) => ({
-    plugins: [react(), launchListDev(), deskDev()],
-    // The footer starts with the year the page was built in (Footer.jsx).
-    define: { 'import.meta.env.BUILD_YEAR': JSON.stringify(new Date().getFullYear()) },
-    // The server build (--ssr) names its own entry.
-    build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', 'tarot-desk/index.html'] } },
-}))
+export default defineConfig(({ command, isSsrBuild }) => {
+    // The server build comes second and must agree with the browser's, or the page wouldn't match its HTML.
+    const version = command !== 'build' ? '' : isSsrBuild ? JSON.parse(readFileSync('dist/version.json', 'utf8')).version : newVersion()
+
+    return {
+        plugins: [react(), launchListDev(), deskDev(), ...(isSsrBuild ? [] : [siteVersion(version)])],
+        define: {
+            // The footer starts with the year the page was built in (Footer.jsx).
+            'import.meta.env.BUILD_YEAR': JSON.stringify(new Date().getFullYear()),
+            __SITE_VERSION__: JSON.stringify(version),
+        },
+        // The server build (--ssr) names its own entry.
+        build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', 'tarot-desk/index.html'] } },
+    }
+})
