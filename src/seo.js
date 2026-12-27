@@ -130,14 +130,17 @@ function upsertMeta(attr, key, content) {
     el.setAttribute('content', content);
 }
 
-/** Title, descriptions, address and structured data of a page: the home page, or the Tarot Desk under it. */
+/** The pages under the home page, and where each one's `seo` copy is. */
+const SUBPAGES = { 'tarot-desk/': 'tarot', 'demo/': 'demo' };
+
+/** Title, descriptions, address and structured data of a page: the home page, or one under it. */
 export function pageSeo(copy, page = '') {
     const { meta, seo } = copy;
     const url = pageUrl(meta.path + page);
-    if (page !== 'tarot-desk/') {
+    if (!SUBPAGES[page]) {
         return { ...seo, url, data: structuredData(copy) };
     }
-    const { title, description } = copy.tarot.seo;
+    const { title, description } = copy[SUBPAGES[page]].seo;
     const data = {
         '@context': 'https://schema.org',
         '@type': 'WebPage',

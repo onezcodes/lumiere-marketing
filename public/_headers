@@ -42,6 +42,8 @@
   Cache-Control: public, max-age=604800
 /sounds/*
   Cache-Control: public, max-age=604800
+/demo-art/*
+  Cache-Control: public, max-age=604800
 /lumi/*
   Cache-Control: public, max-age=604800
 /zodiac/*

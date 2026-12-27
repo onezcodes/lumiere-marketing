@@ -3250,7 +3250,7 @@ body,
 }
 .launch-first .hero-visual {
     grid-column: 2;
-    grid-row: 2 / span 6;
+    grid-row: 2 / span 7;
     align-self: center;
 }
 .launch-first .hero-copy > .countdown,
@@ -3371,6 +3371,67 @@ body,
     color: var(--spring);
 }
 
+/* Into the app demo (TryApp.jsx): under the free tarot, and quieter than it. */
+.try-app {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    max-width: 500px;
+    min-height: 88px;
+    margin-top: 22px;
+    padding: 8px 20px 8px 18px;
+    border: 1px solid rgba(218, 247, 220, 0.32);
+    border-radius: var(--radius-lg);
+    background: rgba(31, 18, 25, 0.5);
+    color: var(--white);
+    text-decoration: none;
+    transition:
+        background-color 160ms,
+        border-color 160ms,
+        transform 160ms;
+}
+.try-app:hover {
+    border-color: var(--spring);
+    background: rgba(66, 39, 59, 0.75);
+    transform: translateY(-2px);
+}
+.try-app:active {
+    transform: translateY(1px);
+}
+.try-app-art {
+    flex: none;
+    width: 84px;
+    height: 72px;
+}
+.try-app-text {
+    flex: 1;
+    min-width: 0;
+}
+.try-app-title {
+    display: block;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.try-app-note {
+    display: block;
+    margin-top: 2px;
+    color: var(--mint);
+    font-size: 16px;
+    line-height: 1.4;
+}
+.try-app-go {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px rgba(218, 247, 220, 0.5);
+    color: var(--mint);
+}
+
 .launch-panel {
     display: flex;
     align-items: center;
@@ -3459,6 +3520,15 @@ html[lang='my'] .daily-tarot-note {
     margin-top: 0;
     line-height: 1.6;
 }
+html[lang='my'] .try-app-title {
+    font-size: 19px;
+    line-height: 1.7;
+    letter-spacing: 0;
+}
+html[lang='my'] .try-app-note {
+    font-size: 15px;
+    line-height: 1.7;
+}
 html[lang='my'] .launch-panel-title {
     font-size: clamp(30px, 3vw, 42px);
     line-height: 1.6;
@@ -3486,7 +3556,8 @@ html[lang='my'] .launch-panel-actions .btn-spring {
     html[lang='my'] .launch-panel-actions .btn-spring {
         font-size: 16px;
     }
-    .daily-tarot {
+    .daily-tarot,
+    .try-app {
         gap: 14px;
     }
     .daily-tarot-title {
@@ -3639,5 +3710,32 @@ html[lang='my'] .launch-panel-actions .btn-spring {
     }
     html[lang='my'] .daily-tarot-title {
         font-size: 20px;
+    }
+    .try-app {
+        gap: 12px;
+        min-height: 80px;
+        margin-top: 16px;
+        padding: 6px 14px 6px 10px;
+        border-radius: 24px;
+    }
+    .try-app-art {
+        width: 68px;
+        height: 60px;
+    }
+    .try-app-title {
+        font-size: 18px;
+    }
+    .try-app-note {
+        font-size: 15px;
+    }
+    .try-app-go {
+        width: 44px;
+        height: 44px;
+    }
+    html[lang='my'] .try-app-title {
+        font-size: 17px;
+    }
+    html[lang='my'] .try-app-note {
+        font-size: 14px;
     }
 }

@@ -9,6 +9,7 @@ import Countdown, { useLaunched } from './Countdown';
 import DailyTarot from './DailyTarot';
 import LaunchPanel from './LaunchPanel';
 import Mascot from './Mascot';
+import TryApp from './TryApp';
 import Starfield from './art/Starfield';
 import ZodiacWheel from './art/ZodiacWheel';
 
@@ -51,6 +52,7 @@ export default function Hero() {
                         <Phrase text={hero.subtitle} />
                     </p>
                     <DailyTarot />
+                    <TryApp />
                     <Countdown live={<LaunchPanel />} />
                     {/* Once open, the panel above has the store buttons. */}
                     {!launched && (

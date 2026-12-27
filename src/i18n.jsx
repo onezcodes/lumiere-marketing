@@ -6,6 +6,8 @@ import { reportVisit } from './visits';
 
 export const LANGUAGES = { en, my };
 const STORAGE_KEY = 'lumiere-landing-lang';
+/** The name each page is counted under. The server knows no name for the demo yet, so it counts as another page (README, Visits). */
+const VISIT_NAMES = { '': 'home', 'tarot-desk/': 'tarot_desk', 'demo/': 'other' };
 const LanguageContext = createContext(null);
 
 /** The language a URL is for: `/my/` is Burmese, everything else English. */
@@ -26,7 +28,7 @@ function storedLanguage() {
 /**
  * Each language has its own prerendered URL (`/` and `/my/`), so search engines index both.
  * The page starts in its URL's language; the toggle switches in place and updates the URL.
- * `page` is a page under both: 'tarot-desk/' for /tarot-desk/ and /my/tarot-desk/.
+ * `page` is a page under both: 'tarot-desk/' for /tarot-desk/ and /my/tarot-desk/, 'demo/' for /demo/ and /my/demo/.
  */
 export function LanguageProvider({ initialLang, page = '', children }) {
     const [lang, setLang] = useState(() => initialLang ?? languageForPath(window.location.pathname));
@@ -57,7 +59,7 @@ export function LanguageProvider({ initialLang, page = '', children }) {
     }, [lang, page]);
 
     // Leaving the language before it settles cancels it, so an arrival moved to Burmese counts once.
-    useEffect(() => reportVisit(page === 'tarot-desk/' ? 'tarot_desk' : 'home', lang), [lang, page]);
+    useEffect(() => reportVisit(VISIT_NAMES[page], lang), [lang, page]);
 
     return <LanguageContext.Provider value={{ lang, setLang, page, copy: LANGUAGES[lang] }}>{children}</LanguageContext.Provider>;
 }
