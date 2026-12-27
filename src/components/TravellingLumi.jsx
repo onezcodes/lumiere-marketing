@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { asset } from '../version';
 
 const POSES = ['wave', 'calm', 'holding', 'gasp', 'asleep'];
 const STARS = ['#ffd45e', '#9ee493', '#b9acf5', '#ff9470'];
@@ -212,7 +213,7 @@ export default function TravellingLumi() {
                     <img
                         key={name}
                         data-pose={name}
-                        src={`/lumi/${name}.webp`}
+                        src={asset(`/lumi/${name}.webp`)}
                         alt=""
                         width="320"
                         height="320"

@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import DeskApp from './DeskApp';
+import { stayFresh } from './stay-fresh';
+import './styles/tokens.css';
 import './styles/global.css';
 
 const root = document.getElementById('root');
@@ -16,3 +18,5 @@ if (root.hasChildNodes()) {
 } else {
     createRoot(root).render(app);
 }
+
+stayFresh();

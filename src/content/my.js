@@ -11,7 +11,7 @@ export default {
         shareDescription: 'လစဉ် ရာသီဟောစာတမ်း၊ ဇာတာခွင်၊ Destiny Matrix၊ မဟာဘုတ်၊ တားရော့၊ ပါတီဂိမ်းနဲ့ ဗေဒင်ဆရာများ — မြန်မာဗေဒင် iPhone အက်ပ်။',
         imageAlt: 'Lumière — မြန်မာဗေဒင် iPhone အက်ပ်၊ လစဉ်ဟောစာတမ်း၊ ဇာတာခွင်နဲ့ မဟာဘုတ်',
     },
-    nav: { features: 'အင်္ဂါရပ်များ', wallpapers: 'နောက်ခံပုံ', guide: 'အသုံးပြုနည်း', readers: 'ဗေဒင်ဆရာများ', faq: 'မေးခွန်းများ', menu: 'မီနူး', close: 'ပိတ်ရန်' },
+    nav: { features: 'လုပ်ဆောင်ချက်များ', wallpapers: 'နောက်ခံပုံ', guide: 'အသုံးပြုနည်း', readers: 'ဗေဒင်ဆရာများ', faq: 'မေးခွန်းများ', menu: 'မီနူး', close: 'ပိတ်ရန်' },
     cta: {
         appStore: 'App Store မှာ ဒေါင်းလုဒ်လုပ်ပါ',
         soon: 'App Store မှာ မကြာခင် ရပါမယ်',
@@ -336,7 +336,7 @@ export default {
         madeFor: 'နမူနာ အသုံးပြုသူအတွက် ပြထားပါတယ်',
     },
     features: {
-        eyebrow: 'အင်္ဂါရပ်များ',
+        eyebrow: 'လုပ်ဆောင်ချက်များ',
         title: 'အက်ပ်ထဲမှာ ဘာတွေ ရှိလဲ',
         groups: [
             {

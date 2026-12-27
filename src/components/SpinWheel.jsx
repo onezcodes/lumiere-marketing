@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ELEMENT_COLORS, SIGNS, glyph, signDates } from '../data/zodiac';
 import { useLanguage } from '../i18n';
 import Phrase from './Phrase';
+import { asset } from '../version';
 
 const SLICE = 30;
 const LIBRA_ON_TOP = -195; // The same angle as --turn in sections.css, so the prerendered page doesn't jump.
@@ -300,7 +301,7 @@ export default function SpinWheel({ find, onFound }) {
                     </svg>
                     {SLICES.map(({ sign: slice, mascotAt }) => (
                         <div key={slice.slug} className="spin-wheel-sign" style={mascotAt}>
-                            <img src={`/zodiac/${slice.slug}.webp`} alt="" width="320" height="320" loading="lazy" decoding="async" draggable="false" />
+                            <img src={asset(`/zodiac/${slice.slug}.webp`)} alt="" width="320" height="320" loading="lazy" decoding="async" draggable="false" />
                         </div>
                     ))}
                 </div>
@@ -309,7 +310,7 @@ export default function SpinWheel({ find, onFound }) {
                     <path d="M30 13c1.3 8 5.3 12 13 13-7.7 1.2-11.7 5.3-13 13-1.3-7.7-5.3-11.8-13-13 7.7-1 11.7-5 13-13Z" fill="#fff" stroke="#42273b" strokeWidth="2.6" strokeLinejoin="round" />
                 </svg>
                 <button type="button" className="spin-wheel-hub" onClick={() => wheel.current.spin()}>
-                    <img src="/lumi/wave.webp" alt="" width="320" height="320" loading="lazy" decoding="async" draggable="false" />
+                    <img src={asset('/lumi/wave.webp')} alt="" width="320" height="320" loading="lazy" decoding="async" draggable="false" />
                     <b>{text.wheel.spin}</b>
                 </button>
                 {STARS.map((color, index) => (

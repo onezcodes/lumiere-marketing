@@ -1,3 +1,5 @@
+import { asset } from '../../version';
+
 // The Tarot Desk's sounds and vibration, ported from the app's DeskFeedback (iOS). The files are the app's
 // own. Browsers only allow sound after a tap or a key press, so nothing loads or plays before the first one.
 const VOLUMES = { thud: 0.9, riffle: 0.8, swish: 0.7, tick: 0.5, slide: 0.75, tap: 0.85, flip: 0.85, switch: 0.8, shimmer: 0.7, chime: 0.75 };
@@ -31,7 +33,7 @@ function wake() {
         buffers = Object.fromEntries(
             Object.keys(VOLUMES).map((name) => [
                 name,
-                fetch(`/sounds/${name}.m4a`)
+                fetch(asset(`/sounds/${name}.m4a`))
                     .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(String(response.status)))))
                     .then((bytes) => context.decodeAudioData(bytes))
                     .catch(() => null), // the desk works without it

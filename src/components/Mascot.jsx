@@ -1,4 +1,5 @@
 import { mascotLook } from '../mascot-look';
+import { asset } from '../version';
 
 /** How each one moves while idle (styles/mascots.css). Lumi's poses are the app's own, as at the Tarot Desk. */
 const MOTIONS = {
@@ -29,7 +30,7 @@ const NAMES = Object.keys(MOTIONS);
  * `small` fetches the 96px picture. Each starts at its own point in the movement, so they don't move in step.
  */
 export default function Mascot({ name, spot = '', small = false, eager = false, style }) {
-    const src = LUMI.has(name) ? `/lumi/${name}.webp` : `/zodiac/${name}${small ? '-96' : ''}.webp`;
+    const src = asset(LUMI.has(name) ? `/lumi/${name}.webp` : `/zodiac/${name}${small ? '-96' : ''}.webp`);
 
     return (
         <img

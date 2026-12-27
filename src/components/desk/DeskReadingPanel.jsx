@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Phrase from '../Phrase';
 import { play } from './deskSound';
 import { numeral } from './deskStyle';
+import { asset } from '../../version';
 
 // By turns, whatever the cards are: Lumi never seems to call one good or bad.
 const POSES = ['calm', 'holding'];
@@ -164,7 +165,7 @@ export default function DeskReadingPanel({ nodeRef, turned, reading, written, st
                         <img
                             key={isWriting ? 'writing' : at}
                             className="desk-teller-lumi"
-                            src={`/lumi/${isAnswer ? 'wave' : isWriting ? 'calm' : POSES[at % 2]}.webp`}
+                            src={asset(`/lumi/${isAnswer ? 'wave' : isWriting ? 'calm' : POSES[at % 2]}.webp`)}
                             alt=""
                             width="320"
                             height="320"

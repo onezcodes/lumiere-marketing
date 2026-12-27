@@ -18,9 +18,8 @@ import { dealDeck, pickRandom, readDesk, shuffled } from './desk/deskReading';
 import { fadeOut, listenForTaps, play, savedSound, setSound, stopAll } from './desk/deskSound';
 import { DEFAULT_STYLE, lookOf, numeral, roomLight, saveStyle, savedStyle, styleVars } from './desk/deskStyle';
 import '../styles/desk.css';
+import { asset } from '../version';
 
-// `/tarot/*` is cached for a week: raise this after a new export of desk.json.
-const DESK_TEXTS_VERSION = 1;
 const INDEXES = Array.from({ length: DECK_COUNT }, (_, index) => index);
 const EMPTY = []; // no places until the draw starts
 const SIDES = ['left', 'right'];
@@ -38,7 +37,7 @@ const TO_RING = 0.8;
 
 // `--u` is one design point (desk.css, deskLayout.js).
 const px = (points) => `calc(var(--u) * ${points.toFixed(2)})`;
-const artUrl = (card) => `/tarot/${card.image}.webp`;
+const artUrl = (card) => asset(`/tarot/${card.image}.webp`);
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 const getJson = (url) => fetch(url).then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))));
@@ -143,7 +142,7 @@ export default function TarotDesk() {
 
     const load = useCallback(() => {
         setFailed(false);
-        Promise.all([getJson('/tarot/deck.json'), getJson(`/tarot/desk.json?v=${DESK_TEXTS_VERSION}`)])
+        Promise.all([getJson(asset('/tarot/deck.json')), getJson(asset('/tarot/desk.json'))])
             .then(([deck, texts]) => setData({ deck, texts }))
             .catch(() => setFailed(true));
     }, []);

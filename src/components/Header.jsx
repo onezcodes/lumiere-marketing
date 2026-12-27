@@ -4,6 +4,7 @@ import AppStoreButton from './AppStoreButton';
 import Icon from './Icon';
 import LanguageToggle from './LanguageToggle';
 import { ThemeButton } from './ThemeToggle';
+import { asset } from '../version';
 
 export default function Header() {
     const { copy } = useLanguage();
@@ -36,8 +37,8 @@ export default function Header() {
         <header className={`header ${scrolled || open ? 'is-scrolled' : 'is-top'}`}>
             <div className="container header-inner">
                 <a href="#top" className="header-logo" aria-label="Lumière">
-                    <img src="/brand/lumiere-L-wordmark.svg" alt="Lumière" width="132" height="30" className="logo-light" />
-                    <img src="/brand/lumiere-L-wordmark-on-dark.svg" alt="" width="132" height="30" className="logo-dark" />
+                    <img src={asset('/brand/lumiere-L-wordmark.svg')} alt="Lumière" width="132" height="30" className="logo-light" />
+                    <img src={asset('/brand/lumiere-L-wordmark-on-dark.svg')} alt="" width="132" height="30" className="logo-dark" />
                 </a>
                 <nav className="header-nav" aria-label="Main">
                     {links.map(([href, label]) => (
