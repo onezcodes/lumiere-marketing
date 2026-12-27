@@ -28,13 +28,13 @@ function siteVersion(version) {
     }
 }
 
-/** The Tarot Desk's Burmese address has no file until the build writes it: serve the English one, which reads its language from the URL. */
-function deskDev() {
+/** The Burmese addresses of the Tarot Desk and the app demo have no file until the build writes them: serve the English ones, which read their language from the URL. */
+function subpagesDev() {
     return {
-        name: 'desk',
+        name: 'subpages',
         configureServer(server) {
             server.middlewares.use((req, _res, next) => {
-                req.url = req.url?.replace(/^\/(?:my\/)?tarot-desk\/?(?=\?|$)/, '/tarot-desk/index.html')
+                req.url = req.url?.replace(/^\/(?:my\/)?(tarot-desk|demo)\/?(?=\?|$)/, '/$1/index.html')
                 next()
             })
         },
@@ -104,13 +104,13 @@ export default defineConfig(({ command, isSsrBuild }) => {
     const version = command !== 'build' ? '' : isSsrBuild ? JSON.parse(readFileSync('dist/version.json', 'utf8')).version : newVersion()
 
     return {
-        plugins: [react(), launchListDev(), deskDev(), ...(isSsrBuild ? [] : [siteVersion(version)])],
+        plugins: [react(), launchListDev(), subpagesDev(), ...(isSsrBuild ? [] : [siteVersion(version)])],
         define: {
             // The footer starts with the year the page was built in (Footer.jsx).
             'import.meta.env.BUILD_YEAR': JSON.stringify(new Date().getFullYear()),
             __SITE_VERSION__: JSON.stringify(version),
         },
         // The server build (--ssr) names its own entry.
-        build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', 'tarot-desk/index.html'] } },
+        build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', 'tarot-desk/index.html', 'demo/index.html'] } },
     }
 })

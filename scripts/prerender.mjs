@@ -26,8 +26,8 @@ const { MYANMAR_PRELOADS } = await import(pathToFileURL(path.join(root, 'src/mya
 const { stamp } = await import(pathToFileURL(path.join(root, 'src/version.js')).href);
 const { version } = JSON.parse(await readFile(path.join(dist, 'version.json'), 'utf8'));
 const { pricing, site } = await import(pathToFileURL(path.join(root, 'src/content/site.js')).href);
-// The home page and the Tarot Desk, each with its own built HTML to fill in.
-const PAGES = ['', 'tarot-desk/'];
+// The home page, the Tarot Desk and the app demo, each with its own built HTML to fill in.
+const PAGES = ['', 'tarot-desk/', 'demo/'];
 const templates = Object.fromEntries(await Promise.all(PAGES.map(async (page) => [page, await readFile(path.join(dist, page, 'index.html'), 'utf8')])));
 const langs = Object.values(LANGUAGES);
 
@@ -112,7 +112,7 @@ const alternates = (page) => langs.map((copy) => `    <xhtml:link rel="alternate
 // redeploy alone doesn't tell crawlers there is something new. Falls back to today outside git.
 function lastChanged() {
     try {
-        return execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src', 'public/screens', 'index.html', 'tarot-desk'], { cwd: root, encoding: 'utf8' }).trim() || null;
+        return execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src', 'public/screens', 'index.html', 'tarot-desk', 'demo'], { cwd: root, encoding: 'utf8' }).trim() || null;
     } catch {
         return null;
     }
@@ -213,6 +213,8 @@ Lumière is an iPhone astrology app for people in Myanmar. It includes a monthly
 - [Burmese](${urlFor('my')}): ${my.seo.title}
 - [Tarot Desk](${urlFor('en', 'tarot-desk/')}): ${en.tarot.seo.description}
 - [Tarot Desk in Burmese](${urlFor('my', 'tarot-desk/')}): ${my.tarot.seo.title}
+- [App demo](${urlFor('en', 'demo/')}): ${en.demo.seo.description}
+- [App demo in Burmese](${urlFor('my', 'demo/')}): ${my.demo.seo.title}
 
 ## English
 

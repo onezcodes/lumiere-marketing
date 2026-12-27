@@ -150,6 +150,14 @@ export default {
         title: 'A taste of Lumière, right in your browser',
         intro: 'Two things from the app you can try now — no sign-up.',
     },
+    demo: {
+        try: 'Try the app',
+        tryNote: 'Right here, no download',
+        seo: {
+            title: 'Try the Lumière app in your browser | Lumière',
+            description: 'A free demo of the Lumière app: birth chart, Destiny Matrix, tarot desk, match, games and chat with a sample reader. No download and no account needed.',
+        },
+    },
     tarot: {
         // The hero's button (DailyTarot.jsx).
         freeTitle: 'Free tarot, once a day',

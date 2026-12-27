@@ -26,6 +26,8 @@ export const site = {
     // site key (public: paste it here) and a secret key (never here: `npx wrangler secret put
     // TURNSTILE_SECRET`). Null keeps the AI off and the desk shows its prepared reading.
     turnstileSiteKey: '0x4AAAAAAHBcWk3liVDQIonz',
+    // The app versions the demo (/demo/) shows, with their build numbers. Change them with each store release.
+    appVersions: { ios: '1.1.1 (52)', android: '1.1.12 (40)' },
     supportEmail: 'lumiere@onezcodes.com',
     privacyUrl: '/privacy/',
     termsUrl: '/terms/',

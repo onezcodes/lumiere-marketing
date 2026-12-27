@@ -14,12 +14,12 @@ function reloadFor(version) {
     window.location.reload();
 }
 
-/** Someone in the middle of a reading, or with something typed, keeps their page. */
+/** Someone in the middle of a reading or the app demo, or with something typed, keeps their page. */
 function isBusy() {
     const stage = document.querySelector('.desk')?.dataset.stage;
     const isTyped = [...document.querySelectorAll('input, textarea')].some((field) => !['checkbox', 'radio', 'range'].includes(field.type) && field.value);
 
-    return isTyped || (stage !== undefined && stage !== 'choose');
+    return isTyped || document.querySelector('[data-busy="true"]') !== null || (stage !== undefined && stage !== 'choose');
 }
 
 /**

@@ -11,6 +11,7 @@ export default function Header() {
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const links = [
+        [`${copy.meta.path}demo/`, copy.demo.try],
         ['#features', copy.nav.features],
         ['#wallpapers', copy.nav.wallpapers],
         ['#guide', copy.nav.guide],

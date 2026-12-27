@@ -152,6 +152,14 @@ export default {
         title: 'Lumière ကို browser ထဲမှာပဲ စမ်းကြည့်ပါ',
         intro: 'အကောင့်မဖွင့်ဘဲ အခုပဲ စမ်းနိုင်တဲ့ အက်ပ်ထဲက အရာ နှစ်ခု။',
     },
+    demo: {
+        try: 'အက်ပ် စမ်းကြည့်ရန်',
+        tryNote: 'ဒေါင်းလုဒ် မလုပ်ဘဲ ဒီမှာတင်',
+        seo: {
+            title: 'Lumière အက်ပ်ကို browser ထဲမှာ စမ်းကြည့်ပါ | Lumière',
+            description: 'Lumière အက်ပ်ရဲ့ အခမဲ့ demo ပါ။ Birth chart၊ Destiny Matrix၊ တားရော့၊ Match၊ ဂိမ်းတွေနဲ့ နမူနာ ဗေဒင်ဆရာကို ဒေါင်းလုဒ်မလုပ်ဘဲ၊ အကောင့်မဖွင့်ဘဲ စမ်းကြည့်လို့ ရပါတယ်။',
+        },
+    },
     tarot: {
         // The hero's button (DailyTarot.jsx).
         freeTitle: 'တားရော့ အခမဲ့',

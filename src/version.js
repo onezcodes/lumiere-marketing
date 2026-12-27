@@ -7,7 +7,7 @@ export const VERSION = typeof __SITE_VERSION__ === 'undefined' ? '' : __SITE_VER
 /** The address of a file in `public`, with this build's version. Use it for every one, or a change can stay unseen for a week. */
 export const asset = (path) => (VERSION ? `${path}?v=${VERSION}` : path);
 
-const FILES = /(?<=["'(\s,])\/(?:brand|fonts|lumi|screens|sounds|tarot|wallpapers|zodiac)\/[\w./-]+\.\w+(?=["')\s,])/g;
+const FILES = /(?<=["'(\s,])\/(?:brand|demo-art|fonts|lumi|screens|sounds|tarot|wallpapers|zodiac)\/[\w./-]+\.\w+(?=["')\s,])/g;
 
 /** The same for the addresses written out in finished HTML or CSS. Those with a version already are left alone. */
 export const stamp = (text, version) => text.replace(FILES, (path) => `${path}?v=${version}`);
