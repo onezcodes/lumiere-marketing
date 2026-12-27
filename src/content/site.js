@@ -19,9 +19,9 @@ export const site = {
     // Google Drive direct-download form (https://drive.usercontent.google.com/download?id=<file id>&export=download),
     // not the /file/d/…/view link, which opens Drive's preview page. The file must be shared as
     // "Anyone with the link", or people land on a Google sign-in page.
-    androidApkUrl: 'https://lumiere-desk.onezcodes.com/downloads/Lumiere-1.1.12-40.apk',
-    androidApkVersion: '1.1.12',
-    androidApkSize: '121 MB',
+    androidApkUrl: 'https://lumiere-desk.onezcodes.com/downloads/Lumiere-1.1.13-41.apk',
+    androidApkVersion: '1.1.13',
+    androidApkSize: '123 MB',
     // The Tarot Desk's AI reading. Cloudflare › Turnstile › Add widget, for this site's address, gives a
     // site key (public: paste it here) and a secret key (never here: `npx wrangler secret put
     // TURNSTILE_SECRET`). Null keeps the AI off and the desk shows its prepared reading.
