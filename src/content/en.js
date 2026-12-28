@@ -786,5 +786,5 @@ export default {
         poweredBy: 'Powered by OneZ Codes',
     },
     theme: { label: 'Appearance', toDark: 'Switch to dark mode', toLight: 'Switch to light mode', light: 'Light', dark: 'Dark', auto: 'Auto' },
-    phone: { placeholder: 'Screenshot coming soon' },
+    phone: { placeholder: 'Screenshot coming soon', swap: 'Show the other screen' },
 };

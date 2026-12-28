@@ -3,6 +3,7 @@ import Phrase from './Phrase';
 import Icon from './Icon';
 import Mascot from './Mascot';
 import PhoneFrame from './PhoneFrame';
+import PhonePair from './PhonePair';
 import Reveal from './Reveal';
 
 // Who stands beside each highlight's phone: Libra with the Libra reading, Cancer and Pisces with their match.
@@ -43,8 +44,7 @@ export default function Highlights() {
                                     style={{ '--planet': ['var(--water)', 'var(--fire)', 'var(--air)', 'var(--earth)'][index % 4], animationDuration: `${36 + index * 8}s` }}
                                     aria-hidden="true"
                                 />
-                                {item.backScreen && <PhoneFrame screen={item.backScreen} alt="" className="highlight-phone-back" />}
-                                <PhoneFrame screen={item.screen} alt={item.title} className="highlight-phone-front" />
+                                {item.backScreen ? <PhonePair screens={[item.screen, item.backScreen]} alts={[item.title, '']} /> : <PhoneFrame screen={item.screen} alt={item.title} />}
                                 {CAST[index]?.map(([name, spot]) => (
                                     <Mascot key={name} name={name} spot={spot} />
                                 ))}

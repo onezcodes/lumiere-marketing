@@ -480,40 +480,32 @@ html[lang='my'] .countdown-name {
     transform: translate(-50%, -50%);
     opacity: 0.9;
 }
-.phone.hero-phone {
+/* The front phone's place; the other one leans out behind it (Highlight orbits, below, has how they swap). */
+.hero-phones {
+    --front: rotate(4deg);
+    --back: translate(-63%, 3.8%) rotate(-7deg) scale(0.843);
+    --front-aside: translateX(20%) rotate(6deg) scale(0.88);
+    --back-aside: translate(-84%, 2%) rotate(-6deg) scale(0.88);
     position: absolute;
-}
-.hero-phone-front {
     right: 8%;
     top: 40px;
     width: 280px;
     z-index: 2;
     animation: float 7s ease-in-out infinite;
 }
-.hero-phone-back {
-    right: calc(8% + 200px);
-    top: 110px;
-    width: 236px;
-    transform: rotate(-7deg);
-    opacity: 0.92;
-    animation: float-back 8s ease-in-out infinite;
+.hero-phones .phone {
+    width: 100%;
+}
+.hero-phones .phone-pair-swap {
+    left: -56%;
 }
 @keyframes float {
     0%,
     100% {
-        transform: translateY(0) rotate(4deg);
+        transform: translateY(0);
     }
     50% {
-        transform: translateY(-14px) rotate(3deg);
-    }
-}
-@keyframes float-back {
-    0%,
-    100% {
-        transform: translateY(0) rotate(-7deg);
-    }
-    50% {
-        transform: translateY(10px) rotate(-6deg);
+        transform: translateY(-14px);
     }
 }
 .glass-chip {
@@ -597,12 +589,8 @@ html[lang='my'] .countdown-name {
     opacity: 0.85;
 }
 @media (max-width: 1100px) {
-    .hero-phone-front {
+    .hero-phones {
         width: 240px;
-    }
-    .hero-phone-back {
-        width: 200px;
-        right: calc(8% + 160px);
     }
 }
 @media (max-width: 900px) {
@@ -622,16 +610,10 @@ html[lang='my'] .countdown-name {
     .hero-wheel {
         width: 520px;
     }
-    .hero-phone-front {
-        right: 14%;
+    .hero-phones {
+        right: calc(50% - 185px);
         top: 30px;
         width: 230px;
-    }
-    .hero-phone-back {
-        right: auto;
-        left: 10%;
-        top: 80px;
-        width: 196px;
     }
     .glass-chip-2 {
         right: 0;
@@ -648,13 +630,12 @@ html[lang='my'] .countdown-name {
     .hero-wheel {
         width: 440px;
     }
-    .hero-phone-front {
+    .hero-phones {
+        --back: translate(-76%, 3.8%) rotate(-7deg) scale(0.843);
+        --front-aside: translateX(5%) rotate(5deg) scale(0.86);
+        --back-aside: translate(-88%, 2%) rotate(-6deg) scale(0.86);
         right: 4%;
         width: 190px;
-    }
-    .hero-phone-back {
-        left: 3%;
-        width: 160px;
     }
     .glass-chip {
         font-size: 12px;
@@ -2793,26 +2774,93 @@ button.bday-title:hover {
 .highlight-visual .phone {
     z-index: 1;
 }
-/* A second screen tilted behind the main one, like the hero pair. */
-.highlight-visual.has-back .highlight-phone-front {
-    transform: translateX(14%) rotate(3deg);
-    z-index: 2;
+/* Two screens, one tilted behind the other, taking turns in front (components/PhonePair.jsx). */
+.highlight-visual {
+    --front: translateX(14%) rotate(3deg);
+    --back: translate(-28%, 3.5%) rotate(-7deg) scale(0.867);
+    /* Halfway through a swap they are side by side, where one can pass behind the other. */
+    --front-aside: translateX(46%) rotate(6deg) scale(0.9);
+    --back-aside: translate(-54%, 2%) rotate(-6deg) scale(0.9);
 }
-.highlight-visual .phone.highlight-phone-back {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: min(260px, 62%);
-    transform: translate(-82%, -46%) rotate(-7deg);
+.has-back {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+}
+.has-back .phone {
+    grid-area: 1 / 1;
+}
+.has-back .phone.is-front {
+    z-index: 2;
+    transform: var(--front);
+}
+.has-back .phone.is-back {
+    z-index: 1;
+    transform: var(--back);
     opacity: 0.94;
 }
-@media (max-width: 820px) {
-    .highlight-visual .phone.highlight-phone-back {
-        width: min(200px, 52%);
-        transform: translate(-80%, -46%) rotate(-7deg);
+.phone-pair-swap {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 0;
+    border: 0;
+    border-radius: 32px;
+    background: none;
+    cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .has-back .phone.is-front.has-moved {
+        animation: phone-to-front 1s both;
     }
-    .highlight-visual.has-back .highlight-phone-front {
-        transform: translateX(10%) rotate(3deg);
+    .has-back .phone.is-back.has-moved {
+        animation: phone-to-back 1s both;
+    }
+}
+@keyframes phone-to-front {
+    from {
+        z-index: 1;
+        transform: var(--back);
+        animation-timing-function: ease-in-out;
+    }
+    49.9% {
+        z-index: 1;
+    }
+    50% {
+        z-index: 2;
+        transform: var(--back-aside);
+        animation-timing-function: ease-in-out;
+    }
+    to {
+        z-index: 2;
+        transform: var(--front);
+    }
+}
+@keyframes phone-to-back {
+    from {
+        z-index: 2;
+        transform: var(--front);
+        animation-timing-function: ease-in-out;
+    }
+    49.9% {
+        z-index: 2;
+    }
+    50% {
+        z-index: 1;
+        transform: var(--front-aside);
+        animation-timing-function: ease-in-out;
+    }
+    to {
+        z-index: 1;
+        transform: var(--back);
+    }
+}
+@media (max-width: 820px) {
+    .highlight-visual {
+        --front: translateX(10%) rotate(3deg);
+        --back: translate(-24%, 3.2%) rotate(-7deg) scale(0.8);
+        --front-aside: translateX(30%) rotate(5deg) scale(0.82);
+        --back-aside: translate(-34%, 2%) rotate(-6deg) scale(0.82);
     }
 }
 .orbit-planet {
@@ -2917,8 +2965,7 @@ button.bday-title:hover {
     .marquee-track,
     .hero-aurora,
     .orbit-planet,
-    .hero-phone-front,
-    .hero-phone-back,
+    .hero-phones,
     .glass-chip {
         animation: none;
     }

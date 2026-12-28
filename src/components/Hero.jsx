@@ -4,7 +4,7 @@ import Phrase from './Phrase';
 import AppStoreButton from './AppStoreButton';
 import GooglePlayButton from './GooglePlayButton';
 import Icon from './Icon';
-import PhoneFrame from './PhoneFrame';
+import PhonePair from './PhonePair';
 import Countdown, { useLaunched } from './Countdown';
 import DailyTarot from './DailyTarot';
 import LaunchPanel from './LaunchPanel';
@@ -74,8 +74,9 @@ export default function Hero() {
                 </div>
                 <div className="hero-visual">
                     <ZodiacWheel className="hero-wheel" />
-                    <PhoneFrame screen="my-reading" alt={lang === 'my' ? 'Lumière လစဉ်ဟောစာတမ်း' : 'Lumière monthly reading'} className="hero-phone hero-phone-back" eager />
-                    <PhoneFrame screen="home" alt={lang === 'my' ? 'Lumière ပင်မစာမျက်နှာ' : 'Lumière home screen'} className="hero-phone hero-phone-front" eager />
+                    <div className="hero-phones has-back">
+                        <PhonePair screens={['home', 'my-reading']} alts={lang === 'my' ? ['Lumière ပင်မစာမျက်နှာ', 'Lumière လစဉ်ဟောစာတမ်း'] : ['Lumière home screen', 'Lumière monthly reading']} eager />
+                    </div>
                     <span className="glass-chip glass-chip-1">
                         <span className="glass-dot" style={{ background: 'var(--air)' }} />
                         <span>{hero.floats.reading}</span>
