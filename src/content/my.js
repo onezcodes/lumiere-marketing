@@ -737,5 +737,5 @@ export default {
         poweredBy: 'Powered by OneZ Codes',
     },
     theme: { label: 'အရောင်ပုံစံ', toDark: 'အမှောင် ပုံစံသို့ ပြောင်းရန်', toLight: 'အလင်း ပုံစံသို့ ပြောင်းရန်', light: 'အလင်း', dark: 'အမှောင်', auto: 'အလိုအလျောက်' },
-    phone: { placeholder: 'စခရင်ပုံ မကြာမီ' },
+    phone: { placeholder: 'စခရင်ပုံ မကြာမီ', swap: 'နောက်စခရင်ပုံကို ကြည့်ရန်' },
 };
