@@ -1967,12 +1967,12 @@ html[lang='my'] .plan-price {
 }
 .faq-chat-line .mascot {
     flex: none;
-    width: 116px;
-    height: 116px;
-}
-.faq-chat-line.is-answer .mascot {
     width: 108px;
     height: 108px;
+}
+.faq-chat-line.is-answer .mascot {
+    width: 116px;
+    height: 116px;
 }
 .faq-bubble {
     max-width: 320px;

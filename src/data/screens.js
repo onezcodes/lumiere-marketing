@@ -19,4 +19,5 @@ export const DARK_SCREENS = new Set([
     'readers',
     'tarot',
     'timing',
+    'welcome-plus',
 ]);

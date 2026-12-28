@@ -59,9 +59,6 @@ export default function Hero() {
                         <div className="hero-actions">
                             <AppStoreButton variant="spring" />
                             <GooglePlayButton />
-                            <a className="btn btn-ghost" href={`${copy.meta.path}tarot-desk/`}>
-                                <Icon name="cards" size={20} /> {copy.tarot.title}
-                            </a>
                         </div>
                     )}
                     <ul className="hero-badges">
