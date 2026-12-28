@@ -731,12 +731,12 @@ export default {
     faq: {
         eyebrow: 'FAQ',
         title: 'Questions people ask',
-        // Lumi asks, Aquarius answers (Faq.jsx). Phones show the first two lines, and `short` where there is one.
+        // Aquarius asks, Lumi answers (Faq.jsx). Phones show the first two lines, and `short` where there is one.
         chat: [
-            { who: 'gasp', text: 'Oh no, I don’t know my birth time!', short: 'I don’t know my birth time!' },
-            { who: 'aquarius', text: 'That’s fine. Your sign and Mahabote only need the date.' },
-            { who: 'calm', text: 'Phew! And is Lumière free?' },
-            { who: 'aquarius', text: 'Basic is, with your monthly reading and birth chart.' },
+            { who: 'aquarius', text: 'Oh no, I don’t know my birth time!', short: 'I don’t know my birth time!' },
+            { who: 'wave', text: 'That’s fine. Your sign and Mahabote only need the date.' },
+            { who: 'aquarius', text: 'Phew! And is Lumière free?' },
+            { who: 'calm', text: 'Basic is, with your monthly reading and birth chart.' },
         ],
         items: [
             {

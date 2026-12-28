@@ -3,17 +3,17 @@ import Phrase from './Phrase';
 import Icon from './Icon';
 import Mascot from './Mascot';
 
-/** Lumi asks and Aquarius answers, each beside their own bubble. */
+/** Aquarius asks and Lumi answers, each beside their own bubble. */
 function FaqChat({ lines }) {
     return (
         <div className="faq-chat">
             {lines.map((line) => {
-                const answers = line.who === 'aquarius';
+                const answers = line.who !== 'aquarius';
                 return (
                     <div key={line.text} className={`faq-chat-line ${answers ? 'is-answer' : ''}`}>
                         <Mascot name={line.who} />
                         <p className="faq-bubble">
-                            <span className="visually-hidden">{answers ? 'Aquarius' : 'Lumi'}: </span>
+                            <span className="visually-hidden">{answers ? 'Lumi' : 'Aquarius'}: </span>
                             <span className={line.short ? 'faq-bubble-long' : undefined}>
                                 <Phrase text={line.text} />
                             </span>

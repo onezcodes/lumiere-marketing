@@ -328,9 +328,11 @@ export default function SpinWheel({ find, onFound }) {
                     </span>
                 </div>
             </div>
-            <p className="spin-wheel-hint">
-                <Phrase text={text.wheel.hint} />
-            </p>
+            {text.wheel.hint && (
+                <p className="spin-wheel-hint">
+                    <Phrase text={text.wheel.hint} />
+                </p>
+            )}
             {/* The name above also changes while the wheel drifts, so only a finished spin is read out. */}
             <span className="visually-hidden" role="status">
                 {landed !== null && nameOf(SIGNS[landed])}
