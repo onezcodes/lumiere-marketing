@@ -7,6 +7,7 @@ import { defineConfig } from 'vite'
 import en from './src/content/en.js'
 import my from './src/content/my.js'
 import { site } from './src/content/site.js'
+import { androidBetaPage, betaPage } from './src/beta-page.js'
 import { acceptNotify } from './src/launch.js'
 import { legalPage } from './src/legal-page.js'
 import { ROBOTS, siteUrl } from './src/seo.js'
@@ -36,6 +37,30 @@ function subpagesDev() {
             server.middlewares.use((req, _res, next) => {
                 req.url = req.url?.replace(/^\/(?:my\/)?(tarot-desk|demo)\/?(?=\?|$)/, '/$1/index.html')
                 next()
+            })
+        },
+    }
+}
+
+/** /beta/ and /android-beta/ have no file until the build writes them (prerender.mjs): make them on request. */
+function betaPagesDev() {
+    return {
+        name: 'beta-pages',
+        configureServer(server) {
+            server.middlewares.use((req, res, next) => {
+                const page = req.url?.split('?')[0].match(/^\/(beta|android-beta)\/?$/)?.[1]
+                if (!page) {
+                    next()
+                    return
+                }
+                const shared = { en, my, email: site.supportEmail, siteUrl }
+                res.statusCode = 200
+                res.setHeader('content-type', 'text/html; charset=utf-8')
+                res.end(
+                    page === 'beta'
+                        ? betaPage({ ...shared, testFlightUrl: site.testFlightUrl })
+                        : androidBetaPage({ ...shared, apkUrl: site.androidApkUrl, apkVersion: site.androidApkVersion, apkSize: site.androidApkSize }),
+                )
             })
         },
     }
@@ -104,7 +129,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
     const version = command !== 'build' ? '' : isSsrBuild ? JSON.parse(readFileSync('dist/version.json', 'utf8')).version : newVersion()
 
     return {
-        plugins: [react(), launchListDev(), subpagesDev(), ...(isSsrBuild ? [] : [siteVersion(version)])],
+        plugins: [react(), launchListDev(), subpagesDev(), betaPagesDev(), ...(isSsrBuild ? [] : [siteVersion(version)])],
         define: {
             // The footer starts with the year the page was built in (Footer.jsx).
             'import.meta.env.BUILD_YEAR': JSON.stringify(new Date().getFullYear()),

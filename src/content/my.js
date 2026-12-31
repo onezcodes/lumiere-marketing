@@ -35,7 +35,7 @@ export default {
         hours: 'နာရီ',
         minutes: 'မိနစ်',
         seconds: 'စက္ကန့်',
-        live: 'Lumière စတင်ပါပြီ',
+        live: 'Lumière ကို စတင် အသုံးပြုနိုင်ပါပြီ',
     },
     launch: {
         calendar: 'ပြက္ခဒိန်ထဲ ထည့်ရန်',
@@ -44,7 +44,7 @@ export default {
         shared: 'ကူးပြီးပါပြီ',
         shareText: 'Lumière ကို ၁ ဇန်နဝါရီ နံနက် ၉ နာရီမှာ ဖွင့်ပါမယ်။',
         // Once it has opened (LaunchPanel.jsx).
-        now: 'အခု ရပါပြီ',
+        now: '',
         liveNote: 'အခမဲ့ စတင်နိုင်ပါတယ်။ ဒီလအတွက် ဟောစာတမ်း အသင့်ပါ။',
         shareFriends: 'သူငယ်ချင်းတွေကို မျှဝေရန်',
         shareLive: 'Lumière စတင်ပါပြီ။ ကိုယ့်ဇာတာကို နားလည်တဲ့ ဗေဒင်ဆရာတွေ ဟောပေးပါတယ်။',
