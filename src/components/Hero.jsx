@@ -1,11 +1,8 @@
 import { SIGNS } from '../data/zodiac';
 import { useLanguage } from '../i18n';
 import Phrase from './Phrase';
-import AppStoreButton from './AppStoreButton';
-import GooglePlayButton from './GooglePlayButton';
 import Icon from './Icon';
 import PhonePair from './PhonePair';
-import Countdown, { useLaunched } from './Countdown';
 import DailyTarot from './DailyTarot';
 import LaunchPanel from './LaunchPanel';
 import Mascot from './Mascot';
@@ -34,7 +31,6 @@ function SignMarquee() {
 export default function Hero() {
     const { copy, lang } = useLanguage();
     const { hero } = copy;
-    const launched = useLaunched();
 
     return (
         <section id="top" className="hero on-plum">
@@ -53,14 +49,7 @@ export default function Hero() {
                     </p>
                     <DailyTarot />
                     <TryApp />
-                    <Countdown live={<LaunchPanel />} />
-                    {/* Once open, the panel above has the store buttons. */}
-                    {!launched && (
-                        <div className="hero-actions">
-                            <AppStoreButton variant="spring" />
-                            <GooglePlayButton />
-                        </div>
-                    )}
+                    <LaunchPanel />
                     <ul className="hero-badges">
                         {hero.badges.map((badge) => (
                             <li key={badge}>

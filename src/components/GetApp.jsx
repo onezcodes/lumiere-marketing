@@ -1,7 +1,6 @@
 import { useLanguage } from '../i18n';
 import Phrase from './Phrase';
 import AppStoreButton from './AppStoreButton';
-import Countdown from './Countdown';
 import GooglePlayButton from './GooglePlayButton';
 import Mascot from './Mascot';
 import Starfield from './art/Starfield';
@@ -26,7 +25,7 @@ export default function GetApp() {
                 <p className="lead">
                     <Phrase text={copy.cta.iphone} />
                 </p>
-                <Countdown />
+                <p className="get-app-live">{copy.launch.live}</p>
                 <div className="get-app-actions">
                     <AppStoreButton variant="spring" />
                     <GooglePlayButton />

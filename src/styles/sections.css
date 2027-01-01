@@ -258,90 +258,7 @@ html[lang='my'] .hero-title {
     color: var(--mint);
     opacity: 0.9;
 }
-.countdown {
-    margin-top: 28px;
-}
-.countdown-label {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px;
-    margin: 0;
-    color: var(--spring);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
-html[lang='my'] .countdown-label {
-    letter-spacing: 0;
-    text-transform: none;
-    font-size: 14px;
-}
-.countdown-zone {
-    color: var(--mint);
-    font-weight: 600;
-    letter-spacing: 0;
-    text-transform: none;
-    opacity: 0.8;
-}
-.countdown-units {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 12px;
-}
-.countdown-unit {
-    min-width: 76px;
-    padding: 12px 10px 10px;
-    border-radius: 16px;
-    background: rgba(31, 18, 25, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    text-align: center;
-}
-.countdown-value {
-    display: block;
-    font-size: 28px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    color: var(--white);
-}
-html[lang='my'] .countdown-value {
-    letter-spacing: 0;
-}
-.countdown-pending .countdown-value {
-    color: transparent;
-}
-.countdown-name {
-    display: block;
-    margin-top: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--mint);
-    opacity: 0.8;
-}
-html[lang='my'] .countdown-name {
-    letter-spacing: 0;
-    text-transform: none;
-    font-size: 13px;
-}
-.countdown-live {
-    margin: 28px 0 0;
-    color: var(--spring);
-    font-size: 18px;
-    font-weight: 700;
-}
-.countdown-tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 18px;
-    margin-top: 14px;
-}
-.countdown-tool {
+.share-tool {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -356,98 +273,8 @@ html[lang='my'] .countdown-name {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
-.countdown-tool:hover {
+.share-tool:hover {
     color: var(--white);
-}
-.notify {
-    margin-top: 18px;
-    max-width: 460px;
-}
-.notify-label {
-    display: block;
-    color: var(--spring);
-    font-size: 14px;
-    font-weight: 700;
-}
-.notify-form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 8px;
-}
-.notify-form input[name='contact'] {
-    flex: 1 1 200px;
-    min-width: 0;
-    min-height: 48px;
-    padding: 0 16px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(31, 18, 25, 0.45);
-    color: var(--white);
-    font: inherit;
-    font-size: 16px;
-}
-.notify-form input[name='contact']::placeholder {
-    color: rgba(218, 247, 220, 0.55);
-}
-.notify-form input[name='contact']:focus {
-    outline: 2px solid var(--spring);
-    outline-offset: 2px;
-}
-.notify-note,
-.notify-done {
-    margin: 10px 0 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--mint);
-}
-.notify-note a {
-    color: var(--spring);
-}
-.notify-done {
-    color: var(--spring);
-    font-size: 15px;
-    font-weight: 700;
-}
-.get-app .countdown,
-.get-app .countdown-live {
-    margin: 0 0 32px;
-}
-.get-app .countdown-label,
-.get-app .countdown-units,
-.get-app .countdown-tools {
-    justify-content: center;
-}
-.get-app .notify {
-    margin-left: auto;
-    margin-right: auto;
-}
-.get-app .notify-label,
-.get-app .notify-note,
-.get-app .notify-done {
-    text-align: center;
-}
-@media (max-width: 520px) {
-    .countdown-units {
-        gap: 8px;
-    }
-    .countdown-unit {
-        min-width: 0;
-        flex: 1 1 calc(25% - 8px);
-        padding: 10px 4px 8px;
-    }
-    .countdown-value {
-        font-size: 22px;
-    }
-    .notify-form .btn {
-        width: 100%;
-    }
-}
-.hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 34px;
 }
 .hero-badges {
     display: flex;
@@ -621,9 +448,6 @@ html[lang='my'] .countdown-name {
     }
 }
 @media (max-width: 520px) {
-    .hero-actions .btn {
-        width: 100%;
-    }
     .hero-visual {
         height: 440px;
     }
@@ -2949,6 +2773,12 @@ button.bday-title:hover {
         0 0 60px rgba(158, 228, 147, 0.35);
     margin-bottom: 28px;
 }
+.get-app-live {
+    margin: 0 0 32px;
+    color: var(--spring);
+    font-size: 18px;
+    font-weight: 700;
+}
 .get-app-actions {
     display: flex;
     flex-wrap: wrap;
@@ -3273,8 +3103,8 @@ body,
     color: var(--plum);
 }
 
-/* ---------- Hero, countdown first ----------
- * The copy's parts are laid straight on the hero's grid (display: contents), so the countdown can lead
+/* ---------- Hero, launch panel first ----------
+ * The copy's parts are laid straight on the hero's grid (display: contents), so the launch panel can lead
  * while the headline stays first for search engines and screen readers. */
 .hero-grid.launch-first {
     gap: 0 40px;
@@ -3300,7 +3130,6 @@ body,
     grid-row: 2 / span 7;
     align-self: center;
 }
-.launch-first .hero-copy > .countdown,
 .launch-first .hero-copy > .launch-panel {
     grid-column: 1 / -1;
     grid-row: 1;
@@ -3309,53 +3138,6 @@ body,
     background: rgba(31, 18, 25, 0.7);
     border: 1px solid rgba(158, 228, 147, 0.4);
     box-shadow: 0 24px 60px rgba(31, 18, 25, 0.35);
-}
-.launch-first .countdown {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(290px, 380px);
-    gap: 16px clamp(24px, 3.4vw, 48px);
-    align-items: center;
-    padding: 30px 36px;
-}
-.launch-first .countdown-label {
-    font-size: 18px;
-}
-.launch-first .countdown-units {
-    grid-column: 1;
-    flex-wrap: nowrap;
-    gap: 12px;
-    margin-top: 0;
-}
-.launch-first .countdown-unit {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 18px 8px 14px;
-    background: rgba(255, 255, 255, 0.07);
-}
-.launch-first .countdown-value {
-    font-size: clamp(44px, 5.6vw, 80px);
-    font-weight: 800;
-}
-.launch-first .countdown-name {
-    margin-top: 8px;
-    font-size: 14px;
-    opacity: 1;
-}
-.launch-first .launch {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    display: flex;
-    flex-direction: column;
-}
-.launch-first .notify {
-    margin-top: 0;
-    max-width: none;
-}
-.launch-first .notify-label {
-    font-size: 18px;
-}
-.launch-first .countdown-tools {
-    order: 1;
 }
 
 .daily-tarot {
@@ -3581,7 +3363,7 @@ body,
     line-height: 1.3;
     font-weight: 600;
 }
-.launch-panel-actions .countdown-tool {
+.launch-panel-actions .share-tool {
     align-self: center;
     min-height: 44px;
     font-size: 16px;
@@ -3805,22 +3587,6 @@ body,
 }
 
 /* Burmese script is taller: room for its descenders. */
-html[lang='my'] .launch-first .countdown-value {
-    font-size: clamp(36px, 3.8vw, 54px);
-    line-height: 1.55;
-}
-html[lang='my'] .launch-first .countdown-unit {
-    padding: 10px 8px 14px;
-}
-html[lang='my'] .launch-first .countdown-name {
-    margin-top: 4px;
-    font-size: 15px;
-    line-height: 1.5;
-}
-html[lang='my'] .launch-first .countdown-label {
-    font-size: 18px;
-    line-height: 1.6;
-}
 html[lang='my'] .daily-tarot-title {
     line-height: 1.5;
     letter-spacing: 0;
@@ -3878,57 +3644,16 @@ html[lang='my'] .launch-panel-actions .btn-end-disc {
     }
 }
 
-/* One column: the numbers lead, and the form waits below the tarot button. */
+/* One column: the launch panel leads. */
 @media (max-width: 900px) {
     .hero-grid.launch-first {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
         margin-top: -16px;
     }
-    .launch-first .hero-copy > .countdown {
-        display: contents;
-    }
-    .launch-first .countdown-label,
-    .launch-first .countdown-units,
-    .launch-first .launch,
     .launch-first .hero-visual {
         grid-column: 1;
         grid-row: auto;
-    }
-    .launch-first .countdown-label {
-        order: -2;
-        gap: 0 8px;
-        font-size: 14px;
-    }
-    .launch-first .countdown-units {
-        order: -1;
-        gap: 8px;
-        margin: 12px 0 28px;
-    }
-    .launch-first .countdown-unit {
-        padding: 16px 4px 12px;
-        background: rgba(31, 18, 25, 0.7);
-        border-color: rgba(158, 228, 147, 0.4);
-    }
-    .launch-first .countdown-value {
-        font-size: clamp(36px, 11.3vw, 72px);
-    }
-    .launch-first .countdown-name {
-        font-size: clamp(11px, 3.2vw, 14px);
-        letter-spacing: 0.04em;
-    }
-    .launch-first .launch {
-        margin-top: 14px;
-    }
-    .launch-first .countdown-tools {
-        order: 0;
-    }
-    .launch-first .notify {
-        margin-top: 18px;
-        max-width: 500px;
-    }
-    .launch-first .notify-label {
-        font-size: 14px;
     }
     .launch-first .hero-badges {
         margin-bottom: 0;
@@ -3961,19 +3686,6 @@ html[lang='my'] .launch-panel-actions .btn-end-disc {
     .launch-panel-actions {
         width: 100%;
         max-width: 420px;
-    }
-    html[lang='my'] .launch-first .countdown-value {
-        font-size: clamp(32px, 9.2vw, 60px);
-    }
-    html[lang='my'] .launch-first .countdown-unit {
-        padding: 8px 4px 10px;
-    }
-    html[lang='my'] .launch-first .countdown-name {
-        margin-top: 2px;
-        font-size: 13px;
-    }
-    html[lang='my'] .launch-first .countdown-label {
-        font-size: 14px;
     }
 }
 /* Small phones: smaller labels, so they stay inside their buttons. */

@@ -26,10 +26,7 @@ html[lang='my']
         .faq-item summary,
         .btn,
         .eyebrow,
-        .chip,
-        .notify-label,
-        .countdown-label,
-        .countdown-name
+        .chip
     ) {
     font-weight: 600;
 }
@@ -51,26 +48,7 @@ html[lang='my'] .guide-chapter {
     font-weight: 600;
 }
 /* Walone's letters are smaller than Figtree's at the same size. */
-html[lang='my'] :is(.notify-note, .guide-where, .finder-card dt, .footer-bottom) {
+html[lang='my'] :is(.guide-where, .finder-card dt, .footer-bottom) {
     font-size: 14px;
     line-height: 1.7;
-}
-/* The spaces between phrases, not the gaps of a row. */
-html[lang='my'] .countdown-label {
-    column-gap: 0.32em;
-}
-/* Both halves of the countdown share their first line, and end together. */
-@media (min-width: 901px) {
-    html[lang='my'] .launch-first .countdown {
-        align-items: stretch;
-    }
-    html[lang='my'] .launch-first .notify-label {
-        line-height: 1.6;
-    }
-    html[lang='my'] .launch-first .notify-form {
-        margin-top: 16px;
-    }
-    html[lang='my'] .launch-first .countdown-tools {
-        margin-top: auto;
-    }
 }

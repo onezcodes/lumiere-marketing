@@ -10,9 +10,9 @@ import Phrase from './Phrase';
 import ShareButton from './ShareButton';
 import TestFlightButton from './TestFlightButton';
 
-/** Takes the countdown's place in the hero once Lumière has opened. "Open now" waits for a store link in site.js. */
+/** Leads the hero: where to get the app. "Open now" waits for a store link in site.js. */
 export default function LaunchPanel() {
-    const { countdown, launch } = useLanguage().copy;
+    const { launch } = useLanguage().copy;
     const newYear = useNewYear();
     const hasStore = Boolean(site.appStoreUrl || site.androidApkUrl || site.apkPureUrl || site.playStoreUrl || site.testFlightUrl);
 
@@ -23,7 +23,7 @@ export default function LaunchPanel() {
             <div className="launch-panel-text">
                 {newYear && <NewYearDigits />}
                 {hasStore && <p className="launch-panel-now">{launch.now}</p>}
-                <p className="launch-panel-title">{countdown.live}</p>
+                <p className="launch-panel-title">{launch.live}</p>
                 <p className="launch-panel-note">
                     <Phrase text={launch.liveNote} />
                 </p>

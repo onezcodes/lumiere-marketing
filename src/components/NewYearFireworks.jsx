@@ -15,13 +15,16 @@ const BURSTS = [
 const DIGITS = [2, 0, 2, 7].map((digit, i) => digitSparks(digit, 27 + i));
 
 export function useNewYear() {
-    const [on, setOn] = useState(() => Date.now() < ENDS_AT);
+    // Off in the prerendered HTML, which may be read after they end.
+    const [on, setOn] = useState(false);
 
     useEffect(() => {
-        if (!on) return undefined;
-        const id = window.setTimeout(() => setOn(false), ENDS_AT - Date.now());
+        const left = ENDS_AT - Date.now();
+        if (left <= 0) return undefined;
+        setOn(true);
+        const id = window.setTimeout(() => setOn(false), left);
         return () => window.clearTimeout(id);
-    }, [on]);
+    }, []);
 
     return on;
 }

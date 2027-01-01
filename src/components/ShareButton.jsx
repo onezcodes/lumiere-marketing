@@ -22,10 +22,9 @@ async function copyText(text) {
 }
 
 /**
- * Shares `text` with the page's address: the phone's share sheet, or a copy of it. When neither works,
- * `onFallback` gets the text to show (and '' once a later try works).
+ * Shares `text` with the page's address: the phone's share sheet, or a copy of it.
  */
-export default function ShareButton({ text, label, onFallback }) {
+export default function ShareButton({ text, label }) {
     const { copy, lang } = useLanguage();
     const [shared, setShared] = useState(false);
 
@@ -46,16 +45,11 @@ export default function ShareButton({ text, label, onFallback }) {
         } catch (error) {
             if (error?.name === 'AbortError') return;
         }
-        if (await copyText(full)) {
-            onFallback?.('');
-            setShared(true);
-            return;
-        }
-        onFallback?.(full);
+        if (await copyText(full)) setShared(true);
     }
 
     return (
-        <button type="button" className="countdown-tool" onClick={share}>
+        <button type="button" className="share-tool" onClick={share}>
             <Icon name="share" size={16} /> {shared ? copy.launch.shared : label}
         </button>
     );
