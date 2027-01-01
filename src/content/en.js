@@ -12,6 +12,8 @@ export default {
     cta: {
         appStore: 'Download on the App Store',
         soon: 'Coming soon to the App Store',
+        testFlight: 'Try it on iPhone',
+        testFlightDetails: 'Via TestFlight',
         apkPure: 'Download on APKPure',
         playStore: 'Get it on Google Play',
         playSoon: 'Coming soon to Google Play',

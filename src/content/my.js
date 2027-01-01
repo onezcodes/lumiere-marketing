@@ -15,6 +15,8 @@ export default {
     cta: {
         appStore: 'App Store မှာ ဒေါင်းလုဒ်လုပ်ပါ',
         soon: 'App Store မှာ မကြာခင် ရပါမယ်',
+        testFlight: 'iPhone မှာ စမ်းသုံးကြည့်ပါ',
+        testFlightDetails: 'TestFlight ကနေ',
         apkPure: 'APKPure မှာ ဒေါင်းလုဒ်လုပ်ပါ',
         playStore: 'Google Play မှာ ရယူပါ',
         playSoon: 'Google Play မှာ မကြာခင် ရပါမယ်',

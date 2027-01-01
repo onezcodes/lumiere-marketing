@@ -11,7 +11,7 @@ export const site = {
     // Lumière's page on APKPure. Its button joins the launch panel once this is set; null leaves it out.
     apkPureUrl: 'https://apkpure.com/p/com.onezcodes.lumiere',
     // TestFlight public link for /beta/ (https://testflight.apple.com/join/…). Null shows "Opening soon"
-    // when there is no public link.
+    // there and takes the TestFlight button off the launch panel (setting `appStoreUrl` also removes the button).
     testFlightUrl: 'https://testflight.apple.com/join/DuWyRMqN',
     // Android test build for /android-beta/. The APK is too big for the site's static files (Cloudflare
     // serves up to 25 MB each), so it lives elsewhere: paste a direct download link here. Null shows
