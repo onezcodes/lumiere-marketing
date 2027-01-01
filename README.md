@@ -28,7 +28,7 @@ Both copy files have the same shape: add a feature or guide step to both. Until 
 
 ## Launch
 
-The hero leads with the countdown to 1 January 2027, 9:00 AM Myanmar time (`LAUNCH_AT` in `src/components/Countdown.jsx`). At zero the page changes by itself, without a deploy: `LaunchPanel.jsx` takes the countdown's place and the launch list goes away. The store buttons do not change by themselves: set `appStoreUrl` (and `playStoreUrl`) in `src/content/site.js` and deploy, or the page says Lumière is live over “Coming soon” buttons. The APKPure button joins them once `apkPureUrl` is set. While there is no `appStoreUrl`, a “Try it on iPhone” button goes to `/beta/` for TestFlight (`testFlightUrl`). To see the page as it will be, run `npm run dev` and open `/?launched`.
+The hero leads with the countdown to 1 January 2027, 9:00 AM Myanmar time (`LAUNCH_AT` in `src/components/Countdown.jsx`). At zero the page changes by itself, without a deploy: `LaunchPanel.jsx` takes the countdown's place and the launch list goes away. The store buttons do not change by themselves: set `appStoreUrl` (and `playStoreUrl`) in `src/content/site.js` and deploy, or the page says Lumière is live over a “Coming soon to” list of stores (`ComingSoonStores.jsx`). The APKPure button joins them once `apkPureUrl` is set. While there is no `appStoreUrl`, a “Try it on iPhone” button goes to `/beta/` for TestFlight (`testFlightUrl`). To see the page as it will be, run `npm run dev` and open `/?launched`.
 
 ## Mascots
 

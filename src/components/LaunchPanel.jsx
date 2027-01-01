@@ -3,6 +3,7 @@ import { useLanguage } from '../i18n';
 import AndroidApkButton from './AndroidApkButton';
 import ApkPureButton from './ApkPureButton';
 import AppStoreButton from './AppStoreButton';
+import ComingSoonStores from './ComingSoonStores';
 import GooglePlayButton from './GooglePlayButton';
 import Phrase from './Phrase';
 import ShareButton from './ShareButton';
@@ -27,8 +28,9 @@ export default function LaunchPanel() {
                 <AndroidApkButton />
                 <ApkPureButton />
                 <TestFlightButton />
-                <AppStoreButton variant="spring" />
-                <GooglePlayButton variant="spring" />
+                {site.appStoreUrl && <AppStoreButton variant="spring" />}
+                {site.playStoreUrl && <GooglePlayButton variant="spring" />}
+                <ComingSoonStores />
                 <ShareButton text={launch.shareLive} label={launch.shareFriends} />
             </div>
         </div>

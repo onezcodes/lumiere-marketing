@@ -48,6 +48,8 @@ export default {
         // Once it has opened (LaunchPanel.jsx).
         now: '',
         liveNote: 'အခမဲ့ စတင်နိုင်ပါတယ်။ ဒီလအတွက် ဟောစာတမ်း အသင့်ပါ။',
+        // Over the names of the stores it isn't in yet.
+        soonOn: 'မကြာခင် ရပါမယ်',
         shareFriends: 'သူငယ်ချင်းတွေကို မျှဝေရန်',
         shareLive: 'Lumière စတင်ပါပြီ။ ကိုယ့်ဇာတာကို နားလည်တဲ့ ဗေဒင်ဆရာတွေ ဟောပေးပါတယ်။',
         label: 'ဖွင့်ရင် ကျွန်ုပ်ကို အသိပေးပါ',

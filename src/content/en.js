@@ -45,6 +45,8 @@ export default {
         // Once it has opened (LaunchPanel.jsx).
         now: 'Open now',
         liveNote: 'Free to start. Your month is ready to read.',
+        // Over the names of the stores it isn't in yet.
+        soonOn: 'Coming soon to',
         shareFriends: 'Share with friends',
         shareLive: 'Lumière is live. Your stars, read by people who know them.',
         label: 'Tell me when it opens',
