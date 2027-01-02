@@ -1,5 +1,11 @@
 import { pricing as p } from './site';
 
+/** A credit pack in the Telegram example, at the site's own price for a credit. */
+const pack = (credits) => {
+    const price = `${(credits * p.mmkPerCredit).toLocaleString('en-US')} MMK`;
+    return { name: `${credits} credits`, price, pay: `Send ${price} by wallet or bank. Then send your slip here.`, added: `${credits} credits added` };
+};
+
 export default {
     meta: { lang: 'en', label: 'English', short: 'EN', locale: 'en_US', path: '/' },
     seo: {
@@ -468,6 +474,26 @@ export default {
                 ],
             },
         ],
+    },
+    telegram: {
+        title: 'Buy credits and Plus on Telegram',
+        body: 'Pay with your wallet or bank. Send the slip, and we add it to your account.',
+        numbers: ['1', '2', '3'],
+        steps: ['Choose credits or Plus', 'Pay with your wallet or bank', 'Send the slip. We add it.'],
+        open: 'Open the bot',
+        chat: {
+            label: 'Example of buying on Telegram',
+            example: 'Example',
+            ask: 'What would you like to buy?',
+            options: [pack(100), pack(200), pack(500), { name: 'Plus', pay: 'Pay for Plus by wallet or bank. Then send your slip here.', added: 'Plus is on' }],
+            start: 'Tap one to try it',
+            send: 'Send the slip',
+            slip: 'Payment slip',
+            checking: 'We’re checking your slip…',
+            enjoy: 'Enjoy your reading!',
+            again: 'Start again',
+            note: 'This is only an example. Nothing is paid here.',
+        },
     },
     steps: {
         eyebrow: 'How it works',

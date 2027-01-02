@@ -147,6 +147,12 @@
     --y: 62px;
 }
 
+.at-telegram-chat {
+    --size: 120px;
+    --x: calc(100% - 64px);
+    --y: -38px;
+}
+
 .readers-visual,
 .trust-item {
     position: relative;
@@ -217,6 +223,7 @@ html[lang='my'] .at-reader-foot {
     .at-guide-card,
     .at-plans-phone,
     .at-first-plan,
+    .at-telegram-chat,
     .at-reader-foot
 ) {
     background: var(--ground), var(--glow);

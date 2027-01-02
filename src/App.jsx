@@ -9,6 +9,7 @@ import Hero from './components/Hero';
 import Highlights from './components/Highlights';
 import Plans from './components/Plans';
 import Steps from './components/Steps';
+import TelegramBot from './components/TelegramBot';
 import TravellingLumi from './components/TravellingLumi';
 import Trust from './components/Trust';
 import Wallpapers from './components/Wallpapers';
@@ -35,6 +36,7 @@ export default function App({ initialLang }) {
                     <Steps />
                     <AppGuide />
                     <Plans />
+                    <TelegramBot />
                     <ForReaders />
                     <Trust />
                     <Faq />
