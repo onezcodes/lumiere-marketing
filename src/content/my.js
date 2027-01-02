@@ -3,6 +3,12 @@ import { pricing as p } from './site';
 /** Myanmar digits, so numbers read naturally in Burmese copy. */
 const n = (value) => String(value).replace(/[0-9]/g, (digit) => '၀၁၂၃၄၅၆၇၈၉'[digit]);
 
+/** A credit pack in the Telegram example, at the site's own price for a credit. */
+const pack = (credits) => {
+    const price = `${n((credits * p.mmkPerCredit).toLocaleString('en-US'))} ကျပ်`;
+    return { name: `ခရက်ဒစ် ${n(credits)}`, price, pay: `${price} လွှဲပြီး ပြေစာကို ဒီမှာ ပို့ပါ။`, added: `ခရက်ဒစ် ${n(credits)} ထည့်ပြီးပါပြီ` };
+};
+
 export default {
     meta: { lang: 'my', label: 'မြန်မာ', short: 'မြန်မာ', locale: 'my_MM', path: '/my/' },
     seo: {
@@ -434,6 +440,26 @@ export default {
                 ],
             },
         ],
+    },
+    telegram: {
+        title: 'ခရက်ဒစ်နဲ့ Plus ကို Telegram မှာ ဝယ်ပါ',
+        body: 'Wallet ဒါမှမဟုတ် ဘဏ်နဲ့ ငွေလွှဲပါ။ ပြေစာ ပို့ရင် ကိုယ့်အကောင့်ထဲ ထည့်ပေးပါမယ်။',
+        numbers: ['၁', '၂', '၃'],
+        steps: ['ခရက်ဒစ် ဒါမှမဟုတ် Plus ရွေးပါ', 'Wallet ဒါမှမဟုတ် ဘဏ်နဲ့ ငွေလွှဲပါ', 'ပြေစာ ပို့ပါ။ ထည့်ပေးပါမယ်။'],
+        open: 'Bot ကို ဖွင့်ပါ',
+        chat: {
+            label: 'Telegram မှာ ဝယ်ပုံ နမူနာ',
+            example: 'နမူနာ',
+            ask: 'ဘာ ဝယ်ချင်ပါသလဲ။',
+            options: [pack(100), pack(200), pack(500), { name: 'Plus', pay: 'Plus အတွက် ငွေလွှဲပြီး ပြေစာကို ဒီမှာ ပို့ပါ။', added: 'Plus ဖွင့်ပြီးပါပြီ' }],
+            start: 'တစ်ခုကို နှိပ်ကြည့်ပါ',
+            send: 'ပြေစာ ပို့ပါ',
+            slip: 'ငွေလွှဲပြေစာ',
+            checking: 'ပြေစာကို စစ်နေပါတယ်…',
+            enjoy: 'ဟောစာတမ်း ဖတ်လို့ရပါပြီ။',
+            again: 'အစက ပြန်စပါ',
+            note: 'ဒါက နမူနာပါ။ ဒီမှာ ငွေမပေးရပါဘူး။',
+        },
     },
     steps: {
         eyebrow: 'ဘယ်လို အလုပ်လုပ်လဲ',

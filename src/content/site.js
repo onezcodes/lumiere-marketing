@@ -28,6 +28,8 @@ export const site = {
     turnstileSiteKey: '0x4AAAAAAHBcWk3liVDQIonz',
     // The app versions the demo (/demo/) shows, with their build numbers. Change them with each store release.
     appVersions: { ios: '1.1.1 (52)', android: '1.1.12 (40)' },
+    // The Telegram bot that sells credits and Plus (TelegramBot.jsx).
+    telegramBotUrl: 'https://t.me/LumiereDeskBot',
     supportEmail: 'lumiere@onezcodes.com',
     privacyUrl: '/privacy/',
     termsUrl: '/terms/',
